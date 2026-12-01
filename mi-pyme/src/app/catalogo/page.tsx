@@ -307,7 +307,7 @@ export default async function CatalogoPage({
                   const disponible = disp?.disponible ?? false;
                   const cantidad = disp?.cantidadDisponible ?? 0;
                   return (
-                    <li key={producto.id}>
+                    <li key={producto.id} data-testid="producto-card">
                       <Card
                         className="h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
                         title={producto.nombre}
@@ -450,7 +450,7 @@ export default async function CatalogoPage({
                 const disponible = cupos?.disponible ?? servicio.activo;
                 const cantidadCupos = cupos?.cuposDisponibles ?? 0;
                 return (
-                  <li key={servicio.id}>
+                  <li key={servicio.id} data-testid="servicio-card">
                     <Card
                       className="h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
                       title={servicio.nombre}

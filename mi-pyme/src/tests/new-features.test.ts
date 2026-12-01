@@ -149,8 +149,8 @@ describe("API: POST /api/auth/registro", () => {
           email: `uniq-${Date.now()}@test.com`,
           password: "ValidTest1234",
           rol: "CLIENTE",
-          provincia: "Buenos Aires",
-          municipio: "La Plata",
+          provincia: "Pinar del Río",
+          municipio: "Pinar del Río",
         }),
       })
     );
@@ -176,8 +176,8 @@ describe("API: POST /api/auth/registro", () => {
           email: `inv-${Date.now()}@test.com`,
           password: "ValidTest1234",
           rol: "CLIENTE",
-          provincia: "Buenos Aires",
-          municipio: "La Plata",
+          provincia: "Pinar del Río",
+          municipio: "Pinar del Río",
         }),
       })
     );
@@ -200,8 +200,8 @@ describe("API: POST /api/auth/registro", () => {
           email: `dup-${Date.now()}@test.com`,
           password: "ValidTest1234",
           rol: "CLIENTE",
-          provincia: "Buenos Aires",
-          municipio: "La Plata",
+          provincia: "Pinar del Río",
+          municipio: "Pinar del Río",
         }),
       })
     );
@@ -218,8 +218,8 @@ describe("API: POST /api/auth/registro", () => {
             email: `dup2-${Date.now()}@test.com`,
             password: "ValidTest1234",
             rol: "CLIENTE",
-            provincia: "Buenos Aires",
-            municipio: "La Plata",
+            provincia: "Pinar del Río",
+            municipio: "Pinar del Río",
           }),
         })
       );
@@ -239,13 +239,18 @@ describe("GET /api/search/quick", () => {
     await cleanupTestData();
   });
 
-  it("should return 401 without authentication", async () => {
+  it("should return public results without authentication", async () => {
     mockedAuth.mockResolvedValue(null);
 
     const res = await searchGET(
       new Request("http://localhost/api/search/quick?q=pa")
     );
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      results: { logistics: unknown[]; users: unknown[] };
+    };
+    expect(body.results.logistics).toEqual([]);
+    expect(body.results.users).toEqual([]);
   });
 
   it("should return empty results for short query", async () => {

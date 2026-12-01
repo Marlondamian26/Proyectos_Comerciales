@@ -9,6 +9,7 @@ import { LoadingTable } from "@/components/ui/Loading";
 import { X, Calendar, Clock, AlertCircle, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageBackButton } from "@/components/ui/PageBackButton";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
 type Servicio = {
   id: string;
@@ -16,6 +17,7 @@ type Servicio = {
   descripcion?: string;
   duracionMinutos: number;
   capacidad: number;
+  precio: number;
   negocio: { nombre: string };
 };
 
@@ -26,6 +28,7 @@ type Reserva = {
   fechaHoraFin: string;
   venceEn: string;
   descripcion?: string | null;
+  notas?: string | null;
   metadata?: { descripcion?: string } | null;
   servicio: Servicio;
   negocio: { nombre: string };
@@ -69,8 +72,7 @@ export default function ReservasPage({
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [reservas, setReservas] = useState<Reserva[]>([]);
   const [selectedServicioId, setSelectedServicioId] = useState<string>("");
-  const [selectedServicioQuery, setSelectedServicioQuery] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+  const [notas, setNotas] = useState("");
   const [fechaHora, setFechaHora] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,9 +99,6 @@ export default function ReservasPage({
         if (params.servicioId) {
           const servicioSeleccionado = serviciosData.find((servicio) => servicio.id === params.servicioId);
           if (servicioSeleccionado) {
-            setSelectedServicioQuery(
-              `${servicioSeleccionado.nombre} (${servicioSeleccionado.negocio.nombre}) - ${servicioSeleccionado.duracionMinutos} min`
-            );
           }
         }
       }
@@ -123,7 +122,7 @@ export default function ReservasPage({
       body: JSON.stringify({
         servicioId: selectedServicioId,
         fechaHoraInicio: fechaHora,
-        descripcion: descripcion.trim() || undefined,
+        notas: notas.trim() || undefined,
       }),
     });
 
@@ -132,8 +131,7 @@ export default function ReservasPage({
       setReservas([nueva, ...reservas]);
       setFechaHora("");
       setSelectedServicioId("");
-      setSelectedServicioQuery("");
-      setDescripcion("");
+      setNotas("");
     } else {
       const data = await res.json();
       setError(data.error || "Error al crear la reserva");
@@ -193,33 +191,19 @@ export default function ReservasPage({
           <form onSubmit={handleCrear} className="space-y-6">
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-2">
-                <label htmlFor="servicio" className="text-sm font-medium">
-                  Servicio
-                </label>
-                <input
+                <SearchableSelect
                   id="servicio"
-                  list="servicios-list"
-                  value={selectedServicioQuery}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setSelectedServicioQuery(value);
-                    const match = servicios.find(
-                      (servicio) =>
-                        `${servicio.nombre} (${servicio.negocio.nombre}) - ${servicio.duracionMinutos} min` === value
-                    );
-                    setSelectedServicioId(match?.id ?? "");
-                  }}
-                  placeholder="Buscar servicio o negocio"
-                  className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-ring"
-                  required
+                  label="Selecciona un servicio"
+                  options={servicios.map((servicio) => ({
+                    value: servicio.id,
+                    label: servicio.nombre,
+                    description: `${servicio.negocio.nombre} · ${servicio.duracionMinutos} min · $${servicio.precio.toFixed(2)}`,
+                  }))}
+                  value={selectedServicioId}
+                  onChange={setSelectedServicioId}
+                  placeholder="Buscar servicio..."
+                  emptyMessage="No hay servicios disponibles"
                 />
-                <datalist id="servicios-list">
-                  {servicios.map((s) => (
-                    <option key={s.id} value={`${s.nombre} (${s.negocio.nombre}) - ${s.duracionMinutos} min`}>
-                      {s.nombre} ({s.negocio.nombre}) - {s.duracionMinutos} min
-                    </option>
-                  ))}
-                </datalist>
               </div>
 
               <div className="space-y-2">
@@ -239,18 +223,19 @@ export default function ReservasPage({
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="descripcion-reserva" className="text-sm font-medium">
-                Descripción <span className="text-muted-foreground">(opcional)</span>
+              <label htmlFor="reserva-notas" className="block text-sm font-medium">
+                Descripción / notas <span className="text-muted-foreground">(opcional)</span>
               </label>
               <textarea
-                id="descripcion-reserva"
-                value={descripcion}
-                onChange={(e) => setDescripcion(e.target.value)}
+                id="reserva-notas"
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
                 maxLength={500}
                 rows={3}
                 placeholder="Agrega indicaciones o detalles para esta reserva"
                 className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-ring"
               />
+              <p className="text-xs text-muted-foreground text-right">{notas.length}/500</p>
             </div>
 
             <Button
@@ -277,6 +262,7 @@ export default function ReservasPage({
                   return (
                     <div
                       key={reserva.id}
+                      data-testid="reserva-card"
                       className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
                     >
                       <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -288,10 +274,21 @@ export default function ReservasPage({
                           <p className="text-sm text-muted-foreground">
                             {reserva.negocio?.nombre ?? "Negocio"}
                           </p>
+                          {reserva.servicio?.descripcion && (
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {reserva.servicio.descripcion}
+                            </p>
+                          )}
                           {(reserva.descripcion || reserva.metadata?.descripcion) && (
                             <p className="mt-1 text-sm text-muted-foreground">
                               {reserva.descripcion || reserva.metadata?.descripcion}
                             </p>
+                          )}
+                          {reserva.notas && (
+                            <div className="mt-2 rounded-lg bg-surface-raised p-3">
+                              <p className="text-xs font-medium text-muted-foreground mb-1">Tu nota:</p>
+                              <p className="text-sm text-foreground">{reserva.notas}</p>
+                            </div>
                           )}
                           <div className="flex flex-wrap items-center gap-3 mt-1">
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -302,6 +299,11 @@ export default function ReservasPage({
                               {estado.icon}
                               {estado.label}
                             </span>
+                            {typeof reserva.servicio?.precio === "number" && (
+                              <span className="text-sm font-bold text-primary">
+                                ${reserva.servicio.precio.toFixed(2)}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>

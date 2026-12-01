@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { actualizarNegocioAction, actualizarSubareasNegocioAction, listarSubareasAction } from "@/lib/actions";
 import type { NegocioConHorarios } from "@/shared/negocio.types";
+import { MUNICIPIOS_LA_HABANA, MUNICIPIOS_PINAR_DEL_RIO, PROVINCIAS_CUBA } from "@/core/ubicaciones";
 
 interface Props {
   negocio: NegocioConHorarios;
@@ -122,7 +123,7 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
               label="Teléfono"
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
-              placeholder="Ej: +54 9 11 1234-5678"
+              placeholder="Ej: +53 5 123-4567"
             />
             <Input
               label="Email de contacto"
@@ -131,18 +132,37 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
               onChange={(e) => setEmailContacto(e.target.value)}
               placeholder="Ej: contacto@negocio.com"
             />
-            <Input
+            <Select
               label="Provincia"
               value={provincia}
-              onChange={(e) => setProvincia(e.target.value)}
-              placeholder="Ej: Buenos Aires"
+              onChange={(e) => { setProvincia(e.target.value); setMunicipio(""); }}
+              placeholder="Selecciona una provincia"
+              options={PROVINCIAS_CUBA.map((nombre) => ({ value: nombre, label: nombre }))}
             />
-            <Input
-              label="Municipio"
-              value={municipio}
-              onChange={(e) => setMunicipio(e.target.value)}
-              placeholder="Ej: La Plata"
-            />
+            {provincia === "Pinar del Río" ? (
+              <Select
+                label="Municipio"
+                value={municipio}
+                onChange={(e) => setMunicipio(e.target.value)}
+                placeholder="Selecciona un municipio"
+                options={MUNICIPIOS_PINAR_DEL_RIO.map((nombre) => ({ value: nombre, label: nombre }))}
+              />
+            ) : provincia === "La Habana" ? (
+              <Select
+                label="Municipio"
+                value={municipio}
+                onChange={(e) => setMunicipio(e.target.value)}
+                placeholder="Selecciona un municipio"
+                options={MUNICIPIOS_LA_HABANA.map((nombre) => ({ value: nombre, label: nombre }))}
+              />
+            ) : (
+              <Input
+                label="Municipio"
+                value={municipio}
+                onChange={(e) => setMunicipio(e.target.value)}
+                placeholder="Ej: Municipio"
+              />
+            )}
             <Input
               label="Dirección"
               value={direccion}

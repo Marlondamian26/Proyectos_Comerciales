@@ -497,7 +497,7 @@ function getBgImages(
                     </div>
                     <Button variant="primary" size="sm" className="w-full sm:text-base" asChild>
                       <Link href={`/negocios/${negocio.id}`}>
-                        Ver Producto
+                        Ver productos
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>
@@ -580,7 +580,7 @@ function getBgImages(
                     </div>
                     <Button variant="primary" size="sm" className="w-full sm:text-base" asChild>
                       <Link href={`/negocios/${negocio.id}`}>
-                        Ver Producto
+                        Ver productos
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>

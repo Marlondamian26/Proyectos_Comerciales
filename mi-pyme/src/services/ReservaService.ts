@@ -20,6 +20,7 @@ export interface CrearReservaParams {
   servicioId: string;
   fechaHoraInicio: string;
   descripcion?: string;
+  notas?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -111,9 +112,10 @@ export class ReservaService extends Service {
         venceEn,
         estado: "pendiente",
         descripcion: datos.descripcion?.trim() || null,
+        notas: datos.notas?.trim() || null,
           metadata: (
-            datos.descripcion?.trim()
-              ? { ...datos.metadata, descripcion: datos.descripcion.trim() }
+            datos.notas?.trim()
+              ? { ...datos.metadata, notas: datos.notas.trim() }
               : datos.metadata
           ) as Prisma.InputJsonValue | undefined,
       },

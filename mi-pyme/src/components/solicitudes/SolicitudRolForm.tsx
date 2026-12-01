@@ -9,6 +9,11 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { Area, Subarea } from "@/generated/prisma/client";
 import { MapPin, Building2, Phone, Mail, Truck } from "lucide-react";
+import {
+  MUNICIPIOS_LA_HABANA,
+  MUNICIPIOS_PINAR_DEL_RIO,
+  PROVINCIAS_CUBA,
+} from "@/core/ubicaciones";
 
 interface Props {
   areas: Area[];
@@ -249,23 +254,47 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
           )}
 
           <div>
-            <Input
+            <Select
+              id="solicitud-provincia"
               label="Provincia"
               value={provincia}
-              onChange={(e) => setProvincia(e.target.value)}
-              leftIcon={<MapPin className="h-4 w-4" />}
-              placeholder="Ej: Provincia"
+              onChange={(e) => {
+                setProvincia(e.target.value);
+                setMunicipio("");
+              }}
+              placeholder="Selecciona una provincia"
+              options={PROVINCIAS_CUBA.map((nombre) => ({ value: nombre, label: nombre }))}
             />
           </div>
 
           <div>
-            <Input
+            {provincia === "Pinar del Río" ? (
+              <Select
+                id="solicitud-municipio"
+                label="Municipio / Localidad"
+                value={municipio}
+                onChange={(e) => setMunicipio(e.target.value)}
+                placeholder="Selecciona un municipio"
+                options={MUNICIPIOS_PINAR_DEL_RIO.map((nombre) => ({ value: nombre, label: nombre }))}
+              />
+            ) : provincia === "La Habana" ? (
+              <Select
+                id="solicitud-municipio"
+                label="Municipio / Localidad"
+                value={municipio}
+                onChange={(e) => setMunicipio(e.target.value)}
+                placeholder="Selecciona un municipio"
+                options={MUNICIPIOS_LA_HABANA.map((nombre) => ({ value: nombre, label: nombre }))}
+              />
+            ) : (
+              <Input
               label="Municipio / Localidad"
               value={municipio}
               onChange={(e) => setMunicipio(e.target.value)}
               leftIcon={<MapPin className="h-4 w-4" />}
-              placeholder="Ej: Localidad"
-            />
+              placeholder="Ej: Municipio"
+              />
+            )}
           </div>
 
           <div>
@@ -276,7 +305,7 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
               type="tel"
               required
               leftIcon={<Phone className="h-4 w-4" />}
-              placeholder="+54 11 1234-5678"
+              placeholder="+53 5 123-4567"
             />
           </div>
 

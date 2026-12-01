@@ -53,10 +53,10 @@ export default function ContactoPage() {
                 Lun-Vie de 9:00 a 18:00 hs.
               </p>
               <a
-                href="tel:+5491112345678"
+                href="tel:+5351234567"
                 className="text-sm text-primary hover:underline font-medium"
               >
-                +54 9 11 1234-5678
+                +53 5 123-4567
               </a>
             </Card>
 
@@ -66,10 +66,10 @@ export default function ContactoPage() {
               </div>
               <h3 className="text-lg font-semibold mb-2">Oficina</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Av. Corrientes 1234, Buenos Aires, Argentina.
+                Calle Martí 123, Pinar del Río, Cuba.
               </p>
               <span className="text-sm text-muted-foreground font-medium">
-                CABA, Argentina
+                Pinar del Río, Cuba
               </span>
             </Card>
           </div>
@@ -193,10 +193,10 @@ export default function ContactoPage() {
                       Para consultas sobre planes y precios:
                     </p>
                     <a
-                      href="tel:+5491112345678"
+                      href="tel:+5351234567"
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      +54 9 11 1234-5678
+                      +53 5 123-4567
                     </a>
                   </div>
                 </div>

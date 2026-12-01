@@ -143,7 +143,7 @@ export const SelectDefault: Story = {
         options={[
           { value: "es", label: "España" },
           { value: "mx", label: "México" },
-          { value: "ar", label: "Argentina" },
+          { value: "cu", label: "Cuba" },
           { value: "co", label: "Colombia" },
           { value: "pe", label: "Perú" },
         ]}

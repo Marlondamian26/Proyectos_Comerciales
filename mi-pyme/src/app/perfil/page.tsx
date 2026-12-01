@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { markNextNavigationAsTop } from "@/hooks/useScrollRestoration";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Input, Select } from "@/components/ui/Input";
+import { MUNICIPIOS_LA_HABANA, MUNICIPIOS_PINAR_DEL_RIO, PROVINCIAS_CUBA } from "@/core/ubicaciones";
 import { Card } from "@/components/ui/Card";
 import { Loading } from "@/components/ui/Loading";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -403,22 +404,37 @@ export default function PerfilPage() {
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input
+              <Select
                 label="Provincia"
-                type="text"
-                placeholder="Ej: Buenos Aires"
                 value={provincia}
-                onChange={(e) => setProvincia(e.target.value)}
-                leftIcon={<MapPin className="h-4 w-4" />}
+                onChange={(e) => { setProvincia(e.target.value); setMunicipio(""); }}
+                placeholder="Selecciona una provincia"
+                options={PROVINCIAS_CUBA.map((nombre) => ({ value: nombre, label: nombre }))}
               />
-              <Input
-                label="Municipio"
-                type="text"
-                placeholder="Ej: La Plata"
-                value={municipio}
-                onChange={(e) => setMunicipio(e.target.value)}
-                leftIcon={<MapPin className="h-4 w-4" />}
-              />
+              {provincia === "Pinar del Río" ? (
+                <Select
+                  label="Municipio"
+                  value={municipio}
+                  onChange={(e) => setMunicipio(e.target.value)}
+                  placeholder="Selecciona un municipio"
+                  options={MUNICIPIOS_PINAR_DEL_RIO.map((nombre) => ({ value: nombre, label: nombre }))}
+                />
+              ) : provincia === "La Habana" ? (
+                <Select
+                  label="Municipio"
+                  value={municipio}
+                  onChange={(e) => setMunicipio(e.target.value)}
+                  placeholder="Selecciona un municipio"
+                  options={MUNICIPIOS_LA_HABANA.map((nombre) => ({ value: nombre, label: nombre }))}
+                />
+              ) : (
+                <Input
+                  label="Municipio"
+                  value={municipio}
+                  onChange={(e) => setMunicipio(e.target.value)}
+                  placeholder="Ej: Municipio"
+                />
+              )}
             </div>
 
             <div className="flex justify-end">
