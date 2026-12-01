@@ -8,7 +8,6 @@ import { EmptyStatePreset } from "@/components/ui/EmptyState";
 import { LoadingTable } from "@/components/ui/Loading";
 import { X, Calendar, Clock, AlertCircle, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 import { PageBackButton } from "@/components/ui/PageBackButton";
 
 type Servicio = {
@@ -26,6 +25,8 @@ type Reserva = {
   fechaHoraInicio: string;
   fechaHoraFin: string;
   venceEn: string;
+  descripcion?: string | null;
+  metadata?: { descripcion?: string } | null;
   servicio: Servicio;
   negocio: { nombre: string };
 };
@@ -52,7 +53,7 @@ export default function ReservasPage({
 }: {
   searchParams: Promise<{ servicioId?: string }>;
 }) {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
@@ -68,13 +69,13 @@ export default function ReservasPage({
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [reservas, setReservas] = useState<Reserva[]>([]);
   const [selectedServicioId, setSelectedServicioId] = useState<string>("");
+  const [selectedServicioQuery, setSelectedServicioQuery] = useState("");
+  const [descripcion, setDescripcion] = useState("");
   const [fechaHora, setFechaHora] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [cancelingId, setCancelingId] = useState<string | null>(null);
-
-  const isLoadingSession = status === "loading" || status === "unauthenticated";
 
   useEffect(() => {
     let cancelled = false;
@@ -90,7 +91,18 @@ export default function ReservasPage({
         fetch("/api/reservas"),
       ]);
 
-      if (sRes.ok) setServicios(await sRes.json());
+      if (sRes.ok) {
+        const serviciosData: Servicio[] = await sRes.json();
+        setServicios(serviciosData);
+        if (params.servicioId) {
+          const servicioSeleccionado = serviciosData.find((servicio) => servicio.id === params.servicioId);
+          if (servicioSeleccionado) {
+            setSelectedServicioQuery(
+              `${servicioSeleccionado.nombre} (${servicioSeleccionado.negocio.nombre}) - ${servicioSeleccionado.duracionMinutos} min`
+            );
+          }
+        }
+      }
       if (rRes.ok) setReservas(await rRes.json());
       if (!cancelled) setLoading(false);
     })();
@@ -111,6 +123,7 @@ export default function ReservasPage({
       body: JSON.stringify({
         servicioId: selectedServicioId,
         fechaHoraInicio: fechaHora,
+        descripcion: descripcion.trim() || undefined,
       }),
     });
 
@@ -119,6 +132,8 @@ export default function ReservasPage({
       setReservas([nueva, ...reservas]);
       setFechaHora("");
       setSelectedServicioId("");
+      setSelectedServicioQuery("");
+      setDescripcion("");
     } else {
       const data = await res.json();
       setError(data.error || "Error al crear la reserva");
@@ -181,20 +196,30 @@ export default function ReservasPage({
                 <label htmlFor="servicio" className="text-sm font-medium">
                   Servicio
                 </label>
-                <select
+                <input
                   id="servicio"
-                  value={selectedServicioId}
-                  onChange={(e) => setSelectedServicioId(e.target.value)}
+                  list="servicios-list"
+                  value={selectedServicioQuery}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSelectedServicioQuery(value);
+                    const match = servicios.find(
+                      (servicio) =>
+                        `${servicio.nombre} (${servicio.negocio.nombre}) - ${servicio.duracionMinutos} min` === value
+                    );
+                    setSelectedServicioId(match?.id ?? "");
+                  }}
+                  placeholder="Buscar servicio o negocio"
                   className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-ring"
                   required
-                >
-                  <option value="">Seleccionar servicio</option>
+                />
+                <datalist id="servicios-list">
                   {servicios.map((s) => (
-                    <option key={s.id} value={s.id}>
+                    <option key={s.id} value={`${s.nombre} (${s.negocio.nombre}) - ${s.duracionMinutos} min`}>
                       {s.nombre} ({s.negocio.nombre}) - {s.duracionMinutos} min
                     </option>
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div className="space-y-2">
@@ -211,6 +236,21 @@ export default function ReservasPage({
                   required
                 />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="descripcion-reserva" className="text-sm font-medium">
+                Descripción <span className="text-muted-foreground">(opcional)</span>
+              </label>
+              <textarea
+                id="descripcion-reserva"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                maxLength={500}
+                rows={3}
+                placeholder="Agrega indicaciones o detalles para esta reserva"
+                className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+              />
             </div>
 
             <Button
@@ -248,6 +288,11 @@ export default function ReservasPage({
                           <p className="text-sm text-muted-foreground">
                             {reserva.negocio?.nombre ?? "Negocio"}
                           </p>
+                          {(reserva.descripcion || reserva.metadata?.descripcion) && (
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {reserva.descripcion || reserva.metadata?.descripcion}
+                            </p>
+                          )}
                           <div className="flex flex-wrap items-center gap-3 mt-1">
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
                               <Clock className="h-3 w-3" />

@@ -153,7 +153,6 @@ export default function NegocioPagosPage() {
   const ESTADO_FILTERS = ["TODOS", "PENDIENTE", "EN_PROCESO", "COMPLETADO", "FALLIDO", "CANCELADO", "REEMBOLSADO"];
 
   async function loadPagos() {
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       if (estadoFilter !== "TODOS") {
@@ -171,7 +170,26 @@ export default function NegocioPagosPage() {
   }
 
   useEffect(() => {
-    loadPagos();
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (estadoFilter !== "TODOS") params.set("estado", estadoFilter);
+    void (async () => {
+      try {
+        const res = await fetch(`/api/negocio/pagos?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("No se pudieron cargar los pagos");
+        const result = await res.json();
+        setPagos(result.data ?? []);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : "No se pudieron cargar los pagos");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => controller.abort();
   }, [estadoFilter]);
 
   if (loading) {

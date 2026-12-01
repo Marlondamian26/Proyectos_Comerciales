@@ -78,7 +78,10 @@ export function ProductoDetalleForm({
       )}
 
       <div className="space-y-3">
-        <label className="text-sm font-medium flex items-center gap-2">
+        <label
+          htmlFor={`disponibilidad-${productoId}`}
+          className="text-sm font-medium flex items-center gap-2"
+        >
           <Calendar className="h-4 w-4 text-muted-foreground" />
           Selecciona un día para recoger
         </label>

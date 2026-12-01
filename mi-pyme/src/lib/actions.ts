@@ -1,7 +1,7 @@
 "use server";
 
 import { Prisma, TratamientoIVA } from "@/generated/prisma/client";
-import type { MetodoPago } from "@/generated/prisma/client";
+import type { EstadoPago, MetodoPago } from "@/generated/prisma/client";
 
 import prisma from "@/lib/db/prisma";
 import { cachedQuery } from "@/lib/db/prisma";
@@ -649,6 +649,7 @@ export async function crearReserva(
   datos: {
     servicioId: string;
     fechaHoraInicio: string;
+    descripcion?: string;
     metadata?: Record<string, unknown>;
   }
 ) {
@@ -696,7 +697,12 @@ export async function crearReserva(
       fechaHoraFin: fechaFin,
       venceEn,
       estado: "pendiente",
-      metadata: datos.metadata as Prisma.InputJsonValue | undefined,
+      descripcion: datos.descripcion?.trim() || null,
+      metadata: (
+        datos.descripcion?.trim()
+          ? { ...datos.metadata, descripcion: datos.descripcion.trim() }
+          : datos.metadata
+      ) as Prisma.InputJsonValue | undefined,
     },
   });
 
@@ -1193,7 +1199,7 @@ export async function confirmarCheckoutAction(payload: ConfirmarCheckoutPayload)
 
     // Filtrar código de entrega para non-CLIENTE roles (solo CLIENTE lo ve)
     if (session.rol !== Rol.CLIENTE) {
-      result.pedidosCreados = result.pedidosCreados.map((p: any) => ({
+      result.pedidosCreados = result.pedidosCreados.map((p) => ({
         ...p,
         codigoEntrega: null,
       }));
@@ -3569,8 +3575,8 @@ export async function listPagosDeUsuarioAction(options?: {
   const session = await requireRole([Rol.CLIENTE, Rol.ADMIN]);
   try {
     const result = await pagoService.listPagosDeUsuario(session.id, {
-      estado: options?.estado as any,
-      metodo: options?.metodo as any,
+      estado: options?.estado as EstadoPago[] | undefined,
+      metodo: options?.metodo as MetodoPago[] | undefined,
       entidadPago: options?.entidadPago,
       idTransferencia: options?.idTransferencia,
       page: options?.page,
@@ -3599,8 +3605,8 @@ export async function listPagosDeNegocioAction(negocioId: string, options?: {
       negocioId,
       session.id,
       {
-        estado: options?.estado as any,
-        metodo: options?.metodo as any,
+          estado: options?.estado as EstadoPago[] | undefined,
+          metodo: options?.metodo as MetodoPago[] | undefined,
         entidadPago: options?.entidadPago,
         idTransferencia: options?.idTransferencia,
         page: options?.page,

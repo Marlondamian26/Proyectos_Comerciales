@@ -254,7 +254,7 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
               value={provincia}
               onChange={(e) => setProvincia(e.target.value)}
               leftIcon={<MapPin className="h-4 w-4" />}
-              placeholder="Ej: Buenos Aires"
+              placeholder="Ej: Provincia"
             />
           </div>
 
@@ -264,7 +264,7 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
               value={municipio}
               onChange={(e) => setMunicipio(e.target.value)}
               leftIcon={<MapPin className="h-4 w-4" />}
-              placeholder="Ej: CABA"
+              placeholder="Ej: Localidad"
             />
           </div>
 

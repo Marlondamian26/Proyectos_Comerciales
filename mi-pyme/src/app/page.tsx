@@ -160,7 +160,10 @@ function getBgImages(
   const bgServicios = getBgImages("servicios", servicioCards, heroImgs, bgMap);
   const bgAreas = getBgImages("areas", [], heroImgs, bgMap);
   const bgNegocios = getBgImages("negocios", negocioCards, heroImgs, bgMap);
-  const bgEnvio = getBgImages("envio", [], heroImgs, bgMap);
+  const envioCards = negociosConEnvio
+    .filter((negocio) => negocio.imagenUrl && negocio.imagenUrl.trim() !== "")
+    .map((negocio) => ({ url: negocio.imagenUrl!, alt: negocio.nombre }));
+  const bgEnvio = getBgImages("envio", envioCards, heroImgs, bgMap);
   const bgComoFuncionaCTA = getBgImages("como-funciona-cta", [], heroImgs, bgMap);
 
   return (
@@ -493,8 +496,8 @@ function getBgImages(
                       )}
                     </div>
                     <Button variant="primary" size="sm" className="w-full sm:text-base" asChild>
-                      <Link href={`/catalogo?negocioId=${negocio.id}`}>
-                        Ver productos
+                      <Link href={`/negocios/${negocio.id}`}>
+                        Ver Producto
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>
@@ -576,8 +579,8 @@ function getBgImages(
                       </span>
                     </div>
                     <Button variant="primary" size="sm" className="w-full sm:text-base" asChild>
-                      <Link href={`/catalogo?negocioId=${negocio.id}`}>
-                        Ver productos
+                      <Link href={`/negocios/${negocio.id}`}>
+                        Ver Producto
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Link>
                     </Button>

@@ -30,12 +30,6 @@ export function NotificacionDropdown({
   onClose,
 }: NotificacionDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target;
@@ -158,5 +152,5 @@ export function NotificacionDropdown({
     </div>
   );
 
-  return mounted ? createPortal(panel, document.body) : null;
+  return typeof document !== "undefined" ? createPortal(panel, document.body) : null;
 }

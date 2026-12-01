@@ -169,7 +169,6 @@ export default function AdminPagosPage() {
   const { addToast } = useToast();
 
   async function loadPagos() {
-    setLoading(true);
     try {
       const res = await fetch("/api/admin/pagos");
       if (!res.ok) throw new Error("No se pudieron cargar los pagos");
@@ -184,7 +183,23 @@ export default function AdminPagosPage() {
   }
 
   useEffect(() => {
-    loadPagos();
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const res = await fetch("/api/admin/pagos", { signal: controller.signal });
+        if (!res.ok) throw new Error("No se pudieron cargar los pagos");
+        const result = await res.json();
+        setPagos(result.data ?? []);
+        setResumen(result.resumen ?? null);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : "No se pudieron cargar los pagos");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => controller.abort();
   }, []);
 
   const handleAccion = async (pagoId: string, accion: string, payload?: Record<string, unknown>) => {

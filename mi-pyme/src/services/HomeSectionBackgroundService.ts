@@ -74,7 +74,8 @@ export class HomeSectionBackgroundService extends Service {
 
   async agregarImagen(sectionKey: string, imagen: { url: string; alt?: string; publicId?: string | null }): Promise<HomeSectionBackgroundData> {
     const bg = await this.getByKey(sectionKey);
-    const imagenes = bg?.imagenes as Array<{ url: string; alt?: string; publicId?: string | null }> || [];
+    const imagenes =
+      (bg?.imagenes as Array<{ url: string; alt?: string; publicId?: string | null }>) || [];
     return this.actualizar(sectionKey, {
       imagenes: [...imagenes, imagen],
     });
@@ -84,7 +85,7 @@ export class HomeSectionBackgroundService extends Service {
     const bg = await this.getByKey(sectionKey);
     const imagenes = bg?.imagenes as Array<{ url: string; alt?: string; publicId?: string | null }> || [];
     return this.actualizar(sectionKey, {
-      imagenes: imagenes.filter((_: any, i: number) => i !== index),
+      imagenes: imagenes.filter((_, i: number) => i !== index),
     });
   }
 }

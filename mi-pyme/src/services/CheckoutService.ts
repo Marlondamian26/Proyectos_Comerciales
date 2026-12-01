@@ -1181,7 +1181,7 @@ export class CheckoutService extends Service {
           const esEfectivoContraEntrega =
             payload.metodoPago === "EFECTIVO_CONTRA_ENTREGA" && estadoInicial === "PENDIENTE";
 
-          const datosPago: any = {
+          const datosPago: Prisma.PagoUncheckedCreateInput = {
             pedidoId: pedidoDelGrupo.id,
             metodo: payload.metodoPago,
             estado: estadoInicial,

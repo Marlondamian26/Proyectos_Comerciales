@@ -13,7 +13,7 @@ function readRegistroExito(): boolean {
 }
 
 export function RegistroNotification() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(readRegistroExito);
   const [exiting, setExiting] = useState(false);
   const timersRef = useRef<{ exit: ReturnType<typeof setTimeout>; remove: ReturnType<typeof setTimeout> } | null>(null);
 
@@ -21,7 +21,6 @@ export function RegistroNotification() {
     const hasRecord = readRegistroExito();
     if (hasRecord) {
       sessionStorage.removeItem("registro_exito");
-      setVisible(true);
     }
 
     if (!visible) return;

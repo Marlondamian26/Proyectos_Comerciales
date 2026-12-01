@@ -2,6 +2,9 @@ import { defineConfig } from "vitest/config";
 import { resolve } from "path";
 
 export default defineConfig({
+  ssr: {
+    noExternal: ["next-auth", "next"],
+  },
   test: {
     environment: "jsdom",
     globals: true,
@@ -21,6 +24,7 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      { find: "next/server", replacement: resolve(__dirname, "./node_modules/next/server.js") },
       { find: "@/generated/prisma/client", replacement: resolve(__dirname, "./src/generated/prisma-test/client") },
       { find: "@", replacement: resolve(__dirname, "./src") },
     ],

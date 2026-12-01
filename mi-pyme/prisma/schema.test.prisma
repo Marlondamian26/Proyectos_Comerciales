@@ -386,6 +386,7 @@ model Reserva {
   fechaHoraFin    DateTime
   venceEn         DateTime
   estado          String   @default("pendiente")
+  descripcion     String?
   metadata        Json?
   negocio         Negocio  @relation(fields: [negocioId], references: [id])
   servicio        Servicio @relation(fields: [servicioId], references: [id])

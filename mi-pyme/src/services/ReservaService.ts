@@ -19,6 +19,7 @@ const RESERVA_TTL_MS = 15 * 60 * 1000;
 export interface CrearReservaParams {
   servicioId: string;
   fechaHoraInicio: string;
+  descripcion?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -109,7 +110,12 @@ export class ReservaService extends Service {
         fechaHoraFin: fechaFin,
         venceEn,
         estado: "pendiente",
-        metadata: datos.metadata as Prisma.InputJsonValue | undefined,
+        descripcion: datos.descripcion?.trim() || null,
+          metadata: (
+            datos.descripcion?.trim()
+              ? { ...datos.metadata, descripcion: datos.descripcion.trim() }
+              : datos.metadata
+          ) as Prisma.InputJsonValue | undefined,
       },
     });
 

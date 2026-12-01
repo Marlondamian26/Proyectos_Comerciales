@@ -10,6 +10,7 @@ import {
   NOTIFICACION_RATE_LIMIT_POR_HORA,
 } from "@/core/constants";
 import { Rol, EstadoNotificacion } from "@/generated/prisma/client";
+import type { TipoNotificacion } from "@/shared/notificaciones.types";
 
 const service = new NotificacionService();
 
@@ -417,7 +418,10 @@ describe("NotificacionService", () => {
         { tipo: "BIENVENIDA", inApp: false, email: false },
       ];
 
-      await service.actualizarPreferencias(userId, preferencias as any);
+      await service.actualizarPreferencias(
+        userId,
+        preferencias as Array<{ tipo: TipoNotificacion; inApp: boolean; email: boolean }>
+      );
 
       const prefs = await service.getPreferencias(userId);
       expect(prefs.PEDIDO_CREADO.inApp).toBe(true);
@@ -430,7 +434,10 @@ describe("NotificacionService", () => {
 
     it("lanza error con preferencias inválidas", async () => {
       await expect(
-        service.actualizarPreferencias(userId, null as any)
+        service.actualizarPreferencias(
+          userId,
+          null as unknown as Array<{ tipo: TipoNotificacion; inApp: boolean; email: boolean }>
+        )
       ).rejects.toThrow(BusinessError);
     });
   });

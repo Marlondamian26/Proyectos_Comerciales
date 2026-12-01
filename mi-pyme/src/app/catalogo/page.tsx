@@ -338,30 +338,24 @@ export default async function CatalogoPage({
                             variante="producto"
                           />
                           {canAddToCart && (
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="flex-1"
-                              formAction={catalogoAddToCart}
-                              disabled={!disponible}
-                              title={
-                                !disponible
-                                  ? "No disponible hoy"
-                                  : undefined
-                              }
-                              aria-label={
-                                disponible
-                                  ? `Agregar ${producto.nombre} al carrito`
-                                  : `${producto.nombre} no disponible hoy`
-                              }
-                            >
-                              <input
-                                type="hidden"
-                                name="productoId"
-                                value={producto.id}
-                              />
-                              Agregar al carrito
-                            </Button>
+                            <form action={catalogoAddToCart}>
+                              <input type="hidden" name="productoId" value={producto.id} />
+                              <Button
+                                type="submit"
+                                variant="primary"
+                                size="sm"
+                                className="w-full"
+                                disabled={!disponible}
+                                title={!disponible ? "No disponible hoy" : undefined}
+                                aria-label={
+                                  disponible
+                                    ? `Agregar ${producto.nombre} al carrito`
+                                    : `${producto.nombre} no disponible hoy`
+                                }
+                              >
+                                Agregar al carrito
+                              </Button>
+                            </form>
                           )}
                           <Button
                             variant="outline"
@@ -488,30 +482,24 @@ export default async function CatalogoPage({
                           variante="servicio"
                         />
                         {canReserve && (
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            className="flex-1"
-                            formAction={catalogoReserve}
-                            disabled={!disponible}
-                            title={
-                              !disponible
-                                ? "Sin cupos disponibles hoy"
-                                : undefined
-                            }
-                            aria-label={
-                              disponible
-                                ? `Reservar ${servicio.nombre}`
-                                : `${servicio.nombre} sin cupos hoy`
-                            }
-                          >
-                            <input
-                              type="hidden"
-                              name="servicioId"
-                              value={servicio.id}
-                            />
-                            Reservar
-                          </Button>
+                          <form action={catalogoReserve}>
+                            <input type="hidden" name="servicioId" value={servicio.id} />
+                            <Button
+                              type="submit"
+                              variant="primary"
+                              size="sm"
+                              className="w-full"
+                              disabled={!disponible}
+                              title={!disponible ? "Sin cupos disponibles hoy" : undefined}
+                              aria-label={
+                                disponible
+                                  ? `Reservar ${servicio.nombre}`
+                                  : `${servicio.nombre} sin cupos hoy`
+                              }
+                            >
+                              Reservar
+                            </Button>
+                          </form>
                         )}
                       </div>
                     </Card>

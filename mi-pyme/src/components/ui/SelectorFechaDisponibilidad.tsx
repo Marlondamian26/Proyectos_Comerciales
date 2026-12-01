@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { formatFechaISO, fechaHoy } from "@/shared/utils/fecha";
 import { DIAS_VISTA_DISPONIBILIDAD } from "@/core/constants";
@@ -62,7 +62,7 @@ export function SelectorFechaDisponibilidad({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const hoy = fechaHoy();
+  const hoy = useMemo(() => fechaHoy(), []);
   const fechaSeleccionada = selectedFecha ?? hoy;
 
   useEffect(() => {
@@ -162,7 +162,10 @@ export function SelectorFechaDisponibilidad({
   }
 
   return (
-    <div className={cn("flex gap-2 overflow-x-auto py-2", className)}>
+    <div
+      id={`disponibilidad-${id}`}
+      className={cn("flex gap-2 overflow-x-auto py-2", className)}
+    >
       <div
         className="flex gap-2"
         role="radiogroup"

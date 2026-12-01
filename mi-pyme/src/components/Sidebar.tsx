@@ -148,15 +148,17 @@ export function Sidebar({
 
   // Aplicar estado de localStorage SOLO después de montar (evita hydration mismatch)
   useEffect(() => {
-    setMounted(true);
-    try {
-      const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-      if (stored !== null) {
-        setCollapsed(stored === "true");
+    queueMicrotask(() => {
+      setMounted(true);
+      try {
+        const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+        if (stored !== null) {
+          setCollapsed(stored === "true");
+        }
+      } catch {
+        // localStorage no disponible (modo incógnito, etc.)
       }
-    } catch {
-      // localStorage no disponible (modo incógnito, etc.)
-    }
+    });
   }, []);
 
   useEffect(() => {

@@ -87,7 +87,7 @@ export function HomeBackgroundsManager({
         if (b.sectionKey !== sectionKey) return b;
         return {
           ...b,
-          imagenes: b.imagenes.filter((_: any, i: number) => i !== index),
+          imagenes: b.imagenes.filter((_, i: number) => i !== index),
         };
       })
     );
@@ -190,7 +190,7 @@ export function HomeBackgroundsManager({
               Imágenes ({bg.imagenes?.length || 0})
             </label>
             <div className="grid grid-cols-3 gap-2 mb-3">
-              {(bg.imagenes || []).map((img: any, i: number) => (
+              {(bg.imagenes || []).map((img, i: number) => (
                 <div key={i} className="relative group">
                   <img
                     src={img.url}

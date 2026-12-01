@@ -24,6 +24,7 @@ export function SectionBackground({
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const mountedRef = useRef(false);
+  const currentIndexRef = useRef(0);
 
   const validImages = (images || []).filter((img) => img?.url && img.url.trim() !== "");
 
@@ -33,20 +34,26 @@ export function SectionBackground({
 
   useEffect(() => {
     if (!mountedRef.current || validImages.length <= 1) return;
-
+    let transitionTimeout: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
-      setPrevIndex(currentIndex);
+      setPrevIndex(currentIndexRef.current);
       setIsTransitioning(true);
-      setCurrentIndex((prev) => (prev + 1) % validImages.length);
-
-      setTimeout(() => {
+      setCurrentIndex((prev) => {
+        const next = (prev + 1) % validImages.length;
+        currentIndexRef.current = next;
+        return next;
+      });
+      transitionTimeout = setTimeout(() => {
         setIsTransitioning(false);
         setPrevIndex(null);
       }, 500);
     }, intervalMs);
 
-    return () => clearInterval(interval);
-  }, [currentIndex, validImages.length, intervalMs]);
+    return () => {
+      clearInterval(interval);
+      if (transitionTimeout) clearTimeout(transitionTimeout);
+    };
+  }, [validImages.length, intervalMs]);
 
   if (validImages.length === 0) {
     return (
