@@ -27,9 +27,17 @@ describe("Correcciones solicitadas", () => {
 
   it("Reserva usa notas y el selector de servicio es buscable", () => {
     const schema = read("prisma/schema.prisma");
+    const descripcionMigration = read(
+      "prisma/migrations/20261201032600_add_reserva_descripcion/migration.sql"
+    );
+    const notasMigration = read(
+      "prisma/migrations/20261202010134_add_reserva_notas/migration.sql"
+    );
     const reservaPage = read("src/app/reservas/page.tsx");
 
     expect(schema).toMatch(/model Reserva[\s\S]*notas\s+String\?/);
+    expect(descripcionMigration).not.toContain('ADD COLUMN "notas"');
+    expect(notasMigration).toContain('ADD COLUMN "notas" TEXT');
     expect(reservaPage).toContain("SearchableSelect");
     expect(reservaPage).toContain('id="reserva-notas"');
     expect(reservaPage).not.toContain("list=\"servicios-list\"");

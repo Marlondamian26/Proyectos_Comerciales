@@ -1,0 +1,2 @@
+ALTER TABLE "Reserva"
+ADD COLUMN "notas" TEXT;
