@@ -388,7 +388,7 @@ function getBgImages(
               Descubre negocios organizados por categorías para encontrar exactamente lo que necesitas
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
             {areasSlice.map((area) => (
               <Link key={area.id} href={`/catalogo?area=${area.slug}`}>
                 <Card className="h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
