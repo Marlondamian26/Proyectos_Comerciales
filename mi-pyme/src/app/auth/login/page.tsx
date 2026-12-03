@@ -149,7 +149,6 @@ export default function LoginPage() {
               priority
               className="mx-auto h-20 sm:h-24 w-auto object-contain"
             />
-            <h1 className="text-2xl font-bold">Mi-Pyme</h1>
           </div>
 
           <div className="bg-card rounded-2xl border border-border p-8 shadow-sm">
