@@ -64,8 +64,9 @@ export default async function HomePage({
  * Devuelve las imágenes de fondo para una sección respetando su configuración:
  * 1. Si el admin configuró imágenes manualmente → usarlas
  * 2. Si el tipo es "carrusel-cards" → imágenes de cards con imagen válida
- * 3. Si el tipo es "carrusel-hero" → imágenes del hero
- * 4. Fallback final → imágenes del hero
+ * 3. Si no hay configuración en BD pero hay imágenes de cards disponibles → usarlas
+ * 4. Si el tipo es "carrusel-hero" → imágenes del hero
+ * 5. Fallback final → imágenes del hero
  */
 function getBgImages(
   sectionKey: string,
@@ -91,7 +92,12 @@ function getBgImages(
     if (cardsWithImage.length > 0) return cardsWithImage;
   }
 
-  // 3. Fallback: imágenes del hero
+  // 3. Si no hay configuración en BD pero hay imágenes de cards disponibles, usarlas
+  if (!config && cardsImages.length > 0) {
+    return cardsImages;
+  }
+
+  // 4. Fallback: imágenes del hero
   const heroWithImage = heroImages.filter((img) => img?.url);
   return heroWithImage.length > 0 ? heroWithImage : [];
 }
