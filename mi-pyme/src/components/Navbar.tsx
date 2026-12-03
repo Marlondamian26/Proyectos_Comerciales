@@ -67,14 +67,14 @@ export function Navbar({ userRol }: NavbarProps) {
           className="flex-shrink-0 items-center"
           aria-label="Mi-Pyme - Ir al inicio"
         >
-          <Image
-            src="/images/logos/logo-horizontal.png"
-            alt="Mi-Pyme"
-            width={140}
-            height={40}
-            sizes="(max-width: 640px) 100px, 140px"
-            className="h-7 w-auto object-contain sm:h-9 dark:brightness-0 dark:invert"
-          />
+            <Image
+              src="/images/logos/Logotipo-pin-interior.jpn.png"
+              alt="Mi-Pyme"
+              width={140}
+              height={40}
+              sizes="(max-width: 640px) 100px, 140px"
+              className="h-7 w-auto object-contain sm:h-9 dark:brightness-0 dark:invert"
+            />
         </Link>
 
         <div className="flex-1 justify-center md:flex min-w-0">
