@@ -147,7 +147,7 @@ export default function LoginPage() {
               width={200}
               height={80}
               priority
-              className="mx-auto h-20 sm:h-24 w-auto object-contain"
+              className="mx-auto h-28 sm:h-32 w-auto object-contain"
             />
           </div>
 
