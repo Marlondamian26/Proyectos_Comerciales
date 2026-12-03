@@ -1,13 +1,13 @@
 "use client";
 
+import { CldUploadWidget, type CloudinaryUploadWidgetResults } from "next-cloudinary";
+import Image from "next/image";
 import { useState } from "react";
-import {
-  CldUploadWidget,
-  type CloudinaryUploadWidgetResults,
-} from "next-cloudinary";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 interface ImageUploaderProps {
+  value?: string;
   onChange: (url: string, publicId?: string) => void;
   folder?: string;
   accept?: string;
@@ -15,6 +15,7 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({
+  value,
   onChange,
   folder = "mi-pyme/hero",
   accept = "image/*",
@@ -23,52 +24,101 @@ export function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+  const isConfigured = !!(cloudName && uploadPreset);
+
+  if (!isConfigured) {
+    return (
+      <div className="rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-6 text-center space-y-3">
+        <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+          <AlertCircle className="h-6 w-6 text-destructive" />
+        </div>
+        <div>
+          <p className="font-medium text-destructive">Cloudinary no está configurado</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            La subida de imágenes no está disponible temporalmente.
+          </p>
+          <p className="text-xs text-muted-foreground mt-2">
+            El administrador debe configurar las variables de entorno:
+          </p>
+          <div className="mt-1 text-left bg-surface-sunken p-2 rounded text-xs">
+            <code className="block">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code>
+            <br />
+            <code className="block">CLOUDINARY_API_KEY</code>
+            <br />
+            <code className="block">CLOUDINARY_API_SECRET</code>
+            <br />
+            <code className="block">NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET</code>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const handleSuccess = (result: CloudinaryUploadWidgetResults) => {
     const info = result.info;
     if (typeof info === "string" || !info?.secure_url) {
       setError("Cloudinary no devolvió una URL válida");
       return;
     }
+    setError(null);
     onChange(info.secure_url, info.public_id);
   };
 
   return (
     <div className="space-y-4">
-      <CldUploadWidget
-        uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
-        signatureEndpoint="/api/upload/sign"
-        options={{
-          folder,
-          maxFiles: 1,
-          sources: ["local", "camera"],
-          resourceType: "image",
-          maxFileSize: maxSizeMB * 1024 * 1024,
-        }}
-        onUploadAdded={() => setUploading(true)}
-        onSuccess={(result) => {
-          setUploading(false);
-          setError(null);
-          handleSuccess(result);
-        }}
-        onError={() => {
-          setUploading(false);
-          setError("No se pudo subir la imagen a Cloudinary");
-        }}
-      >
-        {({ open }) => (
-          <Button
+      {value ? (
+        <div className="relative group aspect-square rounded-lg overflow-hidden border border-border">
+          <Image src={value} alt="Foto de perfil" fill className="object-cover" />
+          <button
             type="button"
-            onClick={() => open()}
-            disabled={uploading}
-            loading={uploading}
+            onClick={() => onChange("", "")}
+            className="absolute top-2 right-2 p-1.5 rounded-full bg-destructive text-destructive-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+            aria-label="Eliminar foto"
           >
-            {uploading ? "Subiendo..." : "Subir imagen"}
-          </Button>
-        )}
-      </CldUploadWidget>
+            ✕
+          </button>
+        </div>
+      ) : (
+        <CldUploadWidget
+          uploadPreset={uploadPreset}
+          signatureEndpoint="/api/upload/sign"
+          options={{
+            folder,
+            maxFiles: 1,
+            sources: ["local", "camera"],
+            resourceType: "image",
+            maxFileSize: maxSizeMB * 1024 * 1024,
+          }}
+          onUploadAdded={() => setUploading(true)}
+          onSuccess={(result) => {
+            setUploading(false);
+            setError(null);
+            handleSuccess(result);
+          }}
+          onError={() => {
+            setUploading(false);
+            setError("No se pudo subir la imagen a Cloudinary");
+          }}
+        >
+          {({ open }) => (
+            <Button
+              type="button"
+              onClick={() => open()}
+              disabled={uploading}
+              loading={uploading}
+            >
+              {uploading ? "Subiendo..." : "Subir imagen"}
+            </Button>
+          )}
+        </CldUploadWidget>
+      )}
 
       {error && (
-        <div className="text-sm text-destructive">{error}</div>
+        <div className="text-sm text-destructive" role="alert">
+          {error}
+        </div>
       )}
 
       <p className="text-xs text-muted-foreground">

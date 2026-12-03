@@ -372,14 +372,16 @@ export default function PerfilPage() {
               nombre={profile?.nombre || "Usuario"}
               fotoPerfilUrl={profile?.fotoPerfilUrl ?? profile?.image}
             />
-            <div className="space-y-1">
-              <p className="text-sm font-medium">{profile?.nombre || "Sin nombre"}</p>
-              <p className="text-xs text-muted-foreground">@{profile?.username || "usuario"}</p>
-              <p className="text-xs text-muted-foreground">{profile?.email}</p>
+            <div className="space-y-2 sm:space-y-1.5">
+              <p className="text-base sm:text-sm font-semibold text-foreground">{profile?.nombre || "Sin nombre"}</p>
+              <p className="text-sm sm:text-xs text-muted-foreground">@{profile?.username || "usuario"}</p>
+              <p className="text-sm sm:text-xs text-muted-foreground break-all">{profile?.email}</p>
               {rolInfo && (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${rolInfo.color}`}>
-                  {rolInfo.label}
-                </span>
+                <div className="pt-1">
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border border-primary/20 ${rolInfo.color}`}>
+                    {rolInfo.label}
+                  </span>
+                </div>
               )}
             </div>
           </div>

@@ -30,7 +30,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const options = [
     { value: "light" as const, label: "Claro", icon: <Sun className="h-4 w-4" />, description: "Forzar modo claro" },
     { value: "dark" as const, label: "Oscuro", icon: <Moon className="h-4 w-4" />, description: "Forzar modo oscuro" },
-    { value: "system" as const, label: "Sistema", icon: <Monitor className="h-4 w-4" />, description: "Seguir preferencia del sistema" },
+    { value: "system" as const, label: "Sistema", icon: <Monitor className="h-4 w-4 text-foreground" />, description: "Seguir preferencia del sistema" },
   ];
 
   return (

@@ -113,12 +113,12 @@ export function Navbar({ userRol }: NavbarProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-1 md:hidden" data-testid="navbar-mobile-actions">
+        <div className="flex items-center gap-2 md:hidden" data-testid="navbar-mobile-actions">
           <ThemeToggle compact />
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex-shrink-0"
             aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={mobileMenuOpen}
           >

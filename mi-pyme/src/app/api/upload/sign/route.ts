@@ -11,7 +11,7 @@ export async function POST() {
 
   const configError = getCloudinaryConfigError();
   if (configError) {
-    return NextResponse.json({ error: configError }, { status: 500 });
+    return NextResponse.json({ error: configError }, { status: 503 });
   }
 
   const timestamp = Math.round(Date.now() / 1000);

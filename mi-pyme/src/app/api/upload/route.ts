@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
   const configError = getCloudinaryConfigError();
   if (configError) {
-    return NextResponse.json({ error: configError }, { status: 500 });
+    return NextResponse.json({ error: configError }, { status: 503 });
   }
 
   const formData = await req.formData();
