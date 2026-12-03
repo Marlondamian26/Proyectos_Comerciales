@@ -160,7 +160,12 @@ function getBgImages(
   const envioCards = negociosConEnvio
     .filter((negocio) => negocio.imagenUrl && negocio.imagenUrl.trim() !== "")
     .map((negocio) => ({ url: negocio.imagenUrl!, alt: negocio.nombre }));
-  const bgEnvio = getBgImages("envio", envioCards, heroImgs, bgMap);
+  const bgEnvio = getBgImages(
+    "envio",
+    envioCards.length > 0 ? envioCards : negocioCards,
+    heroImgs,
+    bgMap
+  );
   const bgComoFuncionaCTA = getBgImages("como-funciona-cta", [], heroImgs, bgMap);
 
   return (
