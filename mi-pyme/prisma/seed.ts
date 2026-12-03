@@ -362,13 +362,19 @@ async function main() {
     { sectionKey: "servicios", tipo: "carrusel-cards", overlay: 0.75, blur: 12, activa: true },
     { sectionKey: "areas", tipo: "carrusel-hero", overlay: 0.8, blur: 16, activa: true },
     { sectionKey: "negocios", tipo: "carrusel-cards", overlay: 0.75, blur: 12, activa: true },
-    { sectionKey: "envio", tipo: "carrusel-hero", overlay: 0.8, blur: 16, activa: true },
+    { sectionKey: "envio", tipo: "carrusel-cards", overlay: 0.8, blur: 16, activa: true, imagenes: [...IMAGENES.transporte.envioPaquete, ...IMAGENES.transporte.mudanza].map(url => ({ url, alt: "Fondo envío y transporte" })) },
     { sectionKey: "como-funciona-cta", tipo: "carrusel-hero", overlay: 0.7, blur: 8, activa: true },
   ];
   for (const bg of sectionBackgrounds) {
     await prisma.homeSectionBackground.upsert({
       where: { sectionKey: bg.sectionKey },
-      update: { tipo: bg.tipo, overlay: bg.overlay, blur: bg.blur, activa: bg.activa },
+      update: { 
+        tipo: bg.tipo, 
+        overlay: bg.overlay, 
+        blur: bg.blur, 
+        activa: bg.activa, 
+        ...(bg.imagenes ? { imagenes: bg.imagenes } : {})
+      },
       create: bg,
     });
   }
