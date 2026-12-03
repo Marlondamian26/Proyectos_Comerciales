@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { signIn, getSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { getDashboardPath } from "@/lib/auth/dashboard-paths";
@@ -140,12 +141,14 @@ export default function LoginPage() {
         <div className="w-full max-w-md animate-fade-in-up">
 {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
-            <div className="inline-flex items-center justify-center w-24 h-24 rounded-xl bg-primary/10 text-primary mb-6">
-              <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-            </div>
+            <Image
+              src="/images/logos/logo-principal.png"
+              alt="Mi-Pyme"
+              width={200}
+              height={80}
+              priority
+              className="mx-auto h-20 sm:h-24 w-auto object-contain"
+            />
             <h1 className="text-2xl font-bold">Mi-Pyme</h1>
           </div>
 

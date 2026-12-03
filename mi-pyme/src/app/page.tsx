@@ -298,7 +298,7 @@ function getBgImages(
             <EmptyStatePreset preset="search" />
           ) : (
             <div
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6"
               data-testid="servicios-populares-grid"
             >
               {serviciosSlice.map((servicio) => (
@@ -388,7 +388,7 @@ function getBgImages(
               Descubre negocios organizados por categorías para encontrar exactamente lo que necesitas
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
             {areasSlice.map((area) => (
               <Link key={area.id} href={`/catalogo?area=${area.slug}`}>
                 <Card className="h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
@@ -447,7 +447,7 @@ function getBgImages(
           ) : (
             <div
               className="
-                grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4
+                grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
                 gap-3 sm:gap-4 lg:gap-6
               "
               data-testid="negocios-destacados-grid"
@@ -533,7 +533,7 @@ function getBgImages(
                 Entrega rápida para productos de los mejores negocios
               </p>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
               {negociosConEnvio.map((negocio) => (
                 <Card
                   key={negocio.id}

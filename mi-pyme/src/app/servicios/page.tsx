@@ -70,7 +70,7 @@ export default async function ServiciosPage({
               />
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {servicios.map((servicio) => {
                 const cupos = servicio.cuposDisponiblesHoy;
                 const disponible = cupos?.disponible ?? servicio.activo;

@@ -10,7 +10,7 @@ import { Rol } from "@/lib/auth/roles";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificacionBell } from "@/components/notificaciones/NotificacionBell";
 import { Avatar } from "@/components/ui/Avatar";
-import { ChevronDown, User, Settings, Menu, X, LogIn, UserPlus } from "lucide-react";
+import { ChevronDown, Settings, Menu, X, LogIn, UserPlus } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { LogoutButton } from "@/components/LogoutButton";
 import { useCloseOnRouteChange } from "@/hooks/useCloseOnRouteChange";
@@ -77,7 +77,7 @@ export function Navbar({ userRol }: NavbarProps) {
           />
         </Link>
 
-        <div className="flex-1 justify-center md:flex">
+        <div className="flex-1 justify-center md:flex min-w-0">
           <div className="w-full max-w-md">
             <GlobalSearchBar userRol={userRol} />
           </div>
@@ -113,7 +113,7 @@ export function Navbar({ userRol }: NavbarProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden" data-testid="navbar-mobile-actions">
+        <div className="flex items-center gap-2 flex-shrink-0 md:hidden" data-testid="navbar-mobile-actions">
           <ThemeToggle compact />
           <button
             type="button"
@@ -242,15 +242,6 @@ function UserMenu({
           role="menu"
           className="absolute right-0 top-full mt-2 w-48 z-[1100] rounded-lg border bg-popover p-1 shadow-md"
         >
-          <Link
-            href="/perfil"
-            role="menuitem"
-            className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors min-h-[44px]"
-            onClick={handleClose}
-          >
-            <User className="h-4 w-4" />
-            Mi perfil
-          </Link>
           {userRol === Rol.ADMIN && (
             <Link
               href="/admin"
