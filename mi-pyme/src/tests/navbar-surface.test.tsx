@@ -165,8 +165,9 @@ describe("Navbar surface", () => {
       adminView.getAllByRole("button", { name: "Menú de usuario" })[0]
     );
     expect(
-      adminView.getByRole("menuitem", { name: "Configuración" })
-    ).toHaveAttribute("href", "/admin");
+      adminView.queryByRole("menuitem", { name: "Configuración" })
+    ).not.toBeInTheDocument();
+    adminView.unmount();
   });
 
   it("keeps logout out of the navbar on dashboard and sidebar views", () => {

@@ -48,10 +48,18 @@ describe("role sidebar navigation", () => {
     );
   });
 
-  it("shows the cart to CLIENTE and ADMIN, but not to operational roles", () => {
+  it("shows the cart to CLIENTE only", () => {
     const adminView = render(<Sidebar userRol={Rol.ADMIN} />);
-    expect(adminView.getByRole("link", { name: "Carrito" })).toBeInTheDocument();
+    expect(
+      adminView.queryByRole("link", { name: "Carrito" })
+    ).not.toBeInTheDocument();
     adminView.unmount();
+
+    const clienteView = render(<Sidebar userRol={Rol.CLIENTE} />);
+    expect(
+      clienteView.getByRole("link", { name: "Carrito" })
+    ).toBeInTheDocument();
+    clienteView.unmount();
 
     const logisticsView = render(<Sidebar userRol={Rol.LOGISTICA} />);
     expect(

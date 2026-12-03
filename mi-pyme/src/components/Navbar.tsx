@@ -10,7 +10,7 @@ import { Rol } from "@/lib/auth/roles";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificacionBell } from "@/components/notificaciones/NotificacionBell";
 import { Avatar } from "@/components/ui/Avatar";
-import { ChevronDown, Settings, Menu, X, LogIn, UserPlus } from "lucide-react";
+import { ChevronDown, Menu, X, LogIn, UserPlus } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { LogoutButton } from "@/components/LogoutButton";
 import { useCloseOnRouteChange } from "@/hooks/useCloseOnRouteChange";
@@ -250,17 +250,6 @@ function UserMenu({
           role="menu"
           className="absolute right-0 top-full mt-2 w-48 z-[1100] rounded-lg border bg-popover p-1 shadow-md"
         >
-          {userRol === Rol.ADMIN && (
-            <Link
-              href="/admin"
-              role="menuitem"
-              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors min-h-[44px]"
-              onClick={handleClose}
-            >
-              <Settings className="h-4 w-4" />
-              Configuración
-            </Link>
-          )}
           {showLogout && (
             <>
               <div role="separator" className="my-1 h-px bg-border" />

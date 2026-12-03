@@ -46,13 +46,13 @@ export const sidebarItems: SidebarItem[] = [
     label: "Catálogo",
     href: "/catalogo",
     icon: <PackageIcon className="h-5 w-5" />,
-    allowedRoles: [],
+    allowedRoles: [Rol.CLIENTE],
   },
   {
     label: "Carrito",
     href: "/carrito",
     icon: <ShoppingCartIcon className="h-5 w-5" />,
-    allowedRoles: [Rol.CLIENTE, Rol.ADMIN],
+    allowedRoles: [Rol.CLIENTE],
   },
   {
     label: "Pedidos",
