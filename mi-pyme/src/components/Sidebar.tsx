@@ -24,6 +24,7 @@ import {
   ChevronRight,
   Menu,
   X,
+  Image,
 } from "lucide-react";
 
 export interface SidebarItem {
@@ -113,6 +114,12 @@ export const sidebarItems: SidebarItem[] = [
     label: "Reporte fiscal",
     href: "/admin/reportes/fiscal",
     icon: <FileBarChartIcon className="h-5 w-5" />,
+    allowedRoles: [Rol.ADMIN],
+  },
+  {
+    label: "Cloudinary",
+    href: "/admin/cloudinary",
+    icon: <Image className="h-5 w-5" />,
     allowedRoles: [Rol.ADMIN],
   },
   {
