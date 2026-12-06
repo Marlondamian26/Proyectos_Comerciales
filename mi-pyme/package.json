@@ -22,6 +22,9 @@
     "test:e2e": "node --import tsx playwright test e2e/ -c playwright.e2e.config.mjs",
     "test:reports": "tsx scripts/generate-reports.ts",
     "verify:cloudinary": "node scripts/verify-cloudinary.mjs",
+    "cloudinary:clean": "node scripts/clean-orphan-images.mjs",
+    "cloudinary:clean:delete": "node scripts/clean-orphan-images.mjs --delete --older-than=30",
+    "cloudinary:snapshot": "node scripts/snapshot-cloudinary-usage.mjs",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "postinstall": "prisma generate",
@@ -53,6 +56,7 @@
     "prisma": "^7.10.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "recharts": "^3.11.3",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {

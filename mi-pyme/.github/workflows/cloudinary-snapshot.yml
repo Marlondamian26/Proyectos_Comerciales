@@ -1,0 +1,35 @@
+name: Cloudinary Usage Snapshot
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "mi-pyme/package-lock.json"
+
+      - name: Install dependencies
+        working-directory: ./mi-pyme
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: ./mi-pyme
+        run: npx prisma generate
+
+      - name: Save snapshot
+        working-directory: ./mi-pyme
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: node scripts/snapshot-cloudinary-usage.mjs

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CloudinaryDashboard } from "@/components/admin/CloudinaryDashboard";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { CloudinaryUsageChart } from "@/components/admin/CloudinaryUsageChart";
 
 export const metadata = {
   title: "Cloudinary | Admin | Mi-Pyme",
@@ -30,6 +31,13 @@ export default function CloudinaryAdminPage() {
       >
         <CloudinaryDashboard />
       </Suspense>
+
+      <div className="mt-8">
+        <h2 className="text-lg font-semibold mb-4 text-foreground">
+          Histórico de uso
+        </h2>
+        <CloudinaryUsageChart />
+      </div>
     </div>
   );
 }

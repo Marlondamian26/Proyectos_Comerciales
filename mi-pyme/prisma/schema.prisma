@@ -1034,3 +1034,16 @@ model HomeSectionBackground {
 
   @@index([sectionKey])
 }
+
+model CloudinaryUsageSnapshot {
+  id              String   @id @default(cuid())
+  fecha           DateTime @unique
+  storageBytes    BigInt   @default(0)
+  bandwidthBytes  BigInt   @default(0)
+  creditsUsed     Float    @default(0)
+  resourcesCount  Int      @default(0)
+  transformations Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  @@index([fecha])
+}
