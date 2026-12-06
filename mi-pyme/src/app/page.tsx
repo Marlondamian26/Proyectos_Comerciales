@@ -525,7 +525,7 @@ function getBgImages(
       {/* Envío y Transporte */}
       {negociosConEnvio.length > 0 && (
         <SectionBackground images={bgEnvio} overlay={bgMap.envio?.overlay ?? 0.8} blur={bgMap.envio?.blur ?? 16}>
-          <section className="py-16 sm:py-24 bg-background-alt">
+          <section className="py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
