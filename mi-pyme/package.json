@@ -21,6 +21,7 @@
     "test:lighthouse": "lhci autorun",
     "test:e2e": "node --import tsx playwright test e2e/ -c playwright.e2e.config.mjs",
     "test:reports": "tsx scripts/generate-reports.ts",
+    "verify:cloudinary": "node scripts/verify-cloudinary.mjs",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "postinstall": "prisma generate",

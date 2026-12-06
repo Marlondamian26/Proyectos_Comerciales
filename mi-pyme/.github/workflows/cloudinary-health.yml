@@ -1,0 +1,60 @@
+name: Cloudinary Health Check
+
+on:
+  deployment_status:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *"
+
+jobs:
+  verify-cloudinary:
+    name: Verify Cloudinary
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "mi-pyme/package-lock.json"
+
+      - name: Install dependencies
+        working-directory: ./mi-pyme
+        run: npm ci
+
+      - name: Verify Cloudinary (production)
+        working-directory: ./mi-pyme
+        env:
+          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+        run: node scripts/verify-cloudinary.mjs --skip-upload
+
+      - name: Check production endpoint
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://mi-pyme-seven.vercel.app/api/health/cloudinary)
+          if [ "$STATUS" != "200" ]; then echo "❌ Health check failed with status $STATUS"; curl -s https://mi-pyme-seven.vercel.app/api/health/cloudinary | jq .; exit 1; fi
+          echo "✅ Health check passed"
+          curl -s https://mi-pyme-seven.vercel.app/api/health/cloudinary | jq .
+
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: "🚨 Cloudinary health check failed",
+              body: `Cloudinary no está funcionando correctamente en producción.\n\nRun: ${context.runId}`,
+              labels: ["bug", "cloudinary", "production"],
+            });
