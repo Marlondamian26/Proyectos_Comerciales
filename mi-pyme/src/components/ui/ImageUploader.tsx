@@ -7,19 +7,27 @@ import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 interface ImageUploaderProps {
-  value?: string;
+  id?: string;
+  label?: string;
+  value?: string | null;
   onChange: (url: string, publicId?: string) => void;
   folder?: string;
   accept?: string;
+  allowedFormats?: string[];
   maxSizeMB?: number;
+  disabled?: boolean;
+  aspectRatio?: "square" | "video" | "wide";
 }
 
 export function ImageUploader({
   value,
   onChange,
-  folder = "mi-pyme/hero",
+  folder = "mi-pyme",
   accept = "image/*",
+  allowedFormats = ["png", "jpeg", "jpg", "webp"],
   maxSizeMB = 5,
+  disabled = false,
+  aspectRatio = "square",
 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,10 +74,16 @@ export function ImageUploader({
     onChange(info.secure_url, info.public_id);
   };
 
+  const aspectClass = {
+    square: "aspect-square",
+    video: "aspect-video",
+    wide: "aspect-[3/1]",
+  }[aspectRatio];
+
   return (
     <div className="space-y-4">
       {value ? (
-        <div className="relative group aspect-square rounded-lg overflow-hidden border border-border">
+        <div className={`relative group ${aspectClass} rounded-lg overflow-hidden border border-border`}>
           <Image src={value} alt="Foto de perfil" fill className="object-cover" />
           <button
             type="button"
@@ -89,6 +103,7 @@ export function ImageUploader({
             maxFiles: 1,
             sources: ["local", "camera"],
             resourceType: "image",
+            clientAllowedFormats: allowedFormats,
             maxFileSize: maxSizeMB * 1024 * 1024,
           }}
           onUploadAdded={() => setUploading(true)}
@@ -106,8 +121,9 @@ export function ImageUploader({
             <Button
               type="button"
               onClick={() => open()}
-              disabled={uploading}
+              disabled={uploading || disabled}
               loading={uploading}
+              className={`flex flex-col items-center justify-center w-full ${aspectClass} rounded-lg border-2 border-dashed border-border hover:border-primary/50 hover:bg-surface-raised transition-colors gap-2 p-4`}
             >
               {uploading ? "Subiendo..." : "Subir imagen"}
             </Button>

@@ -4,7 +4,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Upload, X } from "lucide-react";
+import { X } from "lucide-react";
+import { ImageUploader } from "@/components/ui/ImageUploader";
 
 export interface ComprobanteFormProps {
   metodo: "TRANSFERENCIA_BANCARIA" | "PAGO_MOVIL";
@@ -38,7 +39,6 @@ export function ComprobanteForm({
   const [entidadPago, setEntidadPago] = useState(initialEntidadPago ?? "");
   const [notas, setNotas] = useState(initialNotas ?? "");
   const [comprobanteUrl, setComprobanteUrl] = useState<string | null>(null);
-  const [uploadingFile, setUploadingFile] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,48 +68,6 @@ export function ComprobanteForm({
       setError(err instanceof Error ? err.message : "Error al subir el comprobante");
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const validTypes = ["image/png", "image/jpeg", "image/jpg", "image/webp", "application/pdf"];
-    if (!validTypes.includes(file.type)) {
-      setError("Formato de archivo no permitido. Usa PNG, JPG, WEBP o PDF.");
-      return;
-    }
-
-    const maxSize = 5 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setError("El archivo es demasiado grande. Máximo 5 MB.");
-      return;
-    }
-
-    try {
-      setUploadingFile(true);
-      setError(null);
-
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload.error ?? "No se pudo subir el archivo");
-      }
-
-      setComprobanteUrl(payload.result?.url ?? payload.url ?? null);
-    } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : "Error al subir el comprobante");
-    } finally {
-      setUploadingFile(false);
-      e.target.value = "";
     }
   };
 
@@ -168,23 +126,20 @@ export function ComprobanteForm({
         </select>
       </div>
 
-      <div>
-        <label className="text-sm font-semibold text-foreground mb-1 block">
-          Comprobante (opcional)
-        </label>
-        <div className="mt-1 flex items-center gap-3">
-          <label className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground hover:bg-muted">
-            <Upload className="h-4 w-4" />
-            <span>{uploadingFile ? "Subiendo..." : "Subir archivo"}</span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf"
-              onChange={handleUpload}
-              className="sr-only"
-              aria-label="Seleccionar archivo de comprobante"
-              disabled={uploadingFile}
-            />
+        <div>
+          <label className="text-sm font-semibold text-foreground mb-1 block">
+            Comprobante (opcional)
           </label>
+          <ImageUploader
+            id="comprobante"
+            label="Comprobante de pago"
+            value={comprobanteUrl || undefined}
+            onChange={(url) => setComprobanteUrl(url)}
+            folder="mi-pyme/comprobantes"
+            accept="image/*,application/pdf"
+            allowedFormats={["png", "jpeg", "jpg", "webp", "pdf"]}
+            maxSizeMB={5}
+          />
           {comprobanteUrl && (
             <button
               type="button"
@@ -195,13 +150,12 @@ export function ComprobanteForm({
               <X className="h-4 w-4" />
             </button>
           )}
+          {comprobanteUrl && (
+            <p className="text-xs text-muted-foreground mt-1 truncate">
+              {comprobanteUrl}
+            </p>
+          )}
         </div>
-        {comprobanteUrl && (
-          <p className="text-xs text-muted-foreground mt-1 truncate">
-            {comprobanteUrl}
-          </p>
-        )}
-      </div>
 
       <div>
         <label className="text-sm font-semibold text-foreground mb-1 block">
