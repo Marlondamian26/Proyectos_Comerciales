@@ -97,7 +97,6 @@ export function ImageUploader({
       ) : (
         <CldUploadWidget
           uploadPreset={uploadPreset}
-          signatureEndpoint="/api/upload/sign"
           options={{
             folder,
             maxFiles: 1,
