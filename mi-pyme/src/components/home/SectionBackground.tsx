@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface SectionBackgroundProps {
   images: Array<{ url: string; alt?: string; publicId?: string | null }>;
@@ -21,39 +21,32 @@ export function SectionBackground({
   className = "",
 }: SectionBackgroundProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [prevIndex, setPrevIndex] = useState<number | null>(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const mountedRef = useRef(false);
-  const currentIndexRef = useRef(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const validImages = (images || []).filter((img) => img?.url && img.url.trim() !== "");
+  const validImages = (images || []).filter(
+    (img) => img?.url && img.url.trim() !== ""
+  );
+
+  const baseImageStyle = {
+    filter: `blur(${blur}px)`,
+    transform: "scale(1.1) translateZ(0)",
+    backfaceVisibility: "hidden" as const,
+  };
+
+  const next = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % validImages.length);
+  }, [validImages.length]);
 
   useEffect(() => {
-    mountedRef.current = true;
-  }, []);
+    if (validImages.length <= 1 || isPaused) return;
+    const interval = setInterval(next, intervalMs);
+    return () => clearInterval(interval);
+  }, [validImages.length, intervalMs, next, isPaused]);
 
-  useEffect(() => {
-    if (!mountedRef.current || validImages.length <= 1) return;
-    let transitionTimeout: ReturnType<typeof setTimeout> | undefined;
-    const interval = setInterval(() => {
-      setPrevIndex(currentIndexRef.current);
-      setIsTransitioning(true);
-      setCurrentIndex((prev) => {
-        const next = (prev + 1) % validImages.length;
-        currentIndexRef.current = next;
-        return next;
-      });
-      transitionTimeout = setTimeout(() => {
-        setIsTransitioning(false);
-        setPrevIndex(null);
-      }, 500);
-    }, intervalMs);
-
-    return () => {
-      clearInterval(interval);
-      if (transitionTimeout) clearTimeout(transitionTimeout);
-    };
-  }, [validImages.length, intervalMs]);
+  const prefersReducedMotion =
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
 
   if (validImages.length === 0) {
     return (
@@ -63,53 +56,57 @@ export function SectionBackground({
     );
   }
 
-  const currentImage = validImages[currentIndex];
-  const prevImage = prevIndex !== null ? validImages[prevIndex] : null;
-
-  const baseImageStyle = {
-    filter: `blur(${blur}px)`,
-    transform: "scale(1.1) translateZ(0)",
-    backfaceVisibility: "hidden" as const,
-  };
+  if (prefersReducedMotion || validImages.length <= 1) {
+    const img = validImages[0];
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <div className="absolute inset-0 z-0">
+          <Image
+            src={img.url}
+            alt={img.alt || "Fondo de sección"}
+            fill
+            priority
+            loading="eager"
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div
+            className="absolute inset-0 bg-background"
+            style={{ opacity: overlay }}
+          />
+        </div>
+        <div className="relative z-10">{children}</div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div
+      className={`relative overflow-hidden ${className}`}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       <div className="absolute inset-0 z-0">
-        {prevImage && isTransitioning && (
+        {validImages.map((img, index) => (
           <div
-            className="absolute inset-0 transition-opacity duration-500 ease-in-out"
-            style={{ opacity: 0 }}
+            key={img.publicId ?? img.url}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentIndex ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden={index !== currentIndex}
           >
             <Image
-              src={prevImage.url}
-              alt={prevImage.alt || "Fondo anterior"}
+              src={img.url}
+              alt={img.alt || "Fondo de sección"}
               fill
+              priority={index === 0}
+              loading={index === 0 ? "eager" : "lazy"}
               className="object-cover"
               style={baseImageStyle}
               sizes="100vw"
-              priority={false}
-              loading="lazy"
             />
           </div>
-        )}
-
-        <div className="absolute inset-0">
-          <Image
-            key={currentImage.url}
-            src={currentImage.url}
-            alt={currentImage.alt || "Fondo de sección"}
-            fill
-            className="object-cover"
-            style={{
-              ...baseImageStyle,
-              opacity: 1,
-            }}
-            sizes="100vw"
-            priority={currentIndex === 0}
-            loading={currentIndex === 0 ? "eager" : "lazy"}
-          />
-        </div>
-
+        ))}
         <div
           className="absolute inset-0 bg-background"
           style={{ opacity: overlay }}
