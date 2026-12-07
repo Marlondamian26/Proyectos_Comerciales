@@ -1,6 +1,5 @@
 "use client";
 
-import { CldUploadWidget, type CloudinaryUploadWidgetResults } from "next-cloudinary";
 import Image from "next/image";
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
@@ -22,6 +21,7 @@ interface ImageUploaderProps {
 export function ImageUploader({
   value,
   onChange,
+  label,
   folder = "mi-pyme",
   accept = "image/*",
   allowedFormats = ["png", "jpeg", "jpg", "webp"],
@@ -31,6 +31,7 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fileInputRef, setFileInputRef] = useState<HTMLInputElement | null>(null);
 
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
@@ -64,14 +65,61 @@ export function ImageUploader({
     );
   }
 
-  const handleSuccess = (result: CloudinaryUploadWidgetResults) => {
-    const info = result.info;
-    if (typeof info === "string" || !info?.secure_url) {
-      setError("Cloudinary no devolvió una URL válida");
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validar tipo
+    const validTypes = ["image/png", "image/jpeg", "image/jpg", "image/webp", "application/pdf"];
+    if (!validTypes.includes(file.type)) {
+      setError("Formato de archivo no permitido. Usa PNG, JPG, WEBP o PDF.");
       return;
     }
+
+    // Validar tamaño
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      setError(`La imagen excede ${maxSizeMB} MB.`);
+      return;
+    }
+
+    setUploading(true);
     setError(null);
-    onChange(info.secure_url, info.public_id);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error ?? "No se pudo subir la imagen");
+      }
+
+      const url = payload.result?.url ?? payload.url ?? "";
+      const publicId = payload.result?.public_id ?? payload.public_id ?? undefined;
+
+      if (!url) {
+        throw new Error("Cloudinary no devolvió una URL válida");
+      }
+
+      setError(null);
+      onChange(url, publicId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al subir la imagen");
+    } finally {
+      setUploading(false);
+      if (fileInputRef) {
+        fileInputRef.value = "";
+      }
+    }
+  };
+
+  const handleRemove = () => {
+    onChange("", undefined);
   };
 
   const aspectClass = {
@@ -80,14 +128,21 @@ export function ImageUploader({
     wide: "aspect-[3/1]",
   }[aspectRatio];
 
+  const buttonClass = `flex flex-col items-center justify-center w-full ${aspectClass} rounded-lg border-2 border-dashed border-border hover:border-primary/50 hover:bg-surface-raised transition-colors gap-2 p-4`;
+
   return (
     <div className="space-y-4">
+      {label && (
+        <p className="text-xs text-muted-foreground text-center">
+          {label}
+        </p>
+      )}
       {value ? (
         <div className={`relative group ${aspectClass} rounded-lg overflow-hidden border border-border`}>
           <Image src={value} alt="Foto de perfil" fill className="object-cover" />
           <button
             type="button"
-            onClick={() => onChange("", "")}
+            onClick={handleRemove}
             className="absolute top-2 right-2 p-1.5 rounded-full bg-destructive text-destructive-foreground opacity-0 group-hover:opacity-100 transition-opacity"
             aria-label="Eliminar foto"
           >
@@ -95,39 +150,31 @@ export function ImageUploader({
           </button>
         </div>
       ) : (
-        <CldUploadWidget
-          uploadPreset={uploadPreset}
-          options={{
-            folder,
-            maxFiles: 1,
-            sources: ["local", "camera"],
-            resourceType: "image",
-            clientAllowedFormats: allowedFormats,
-            maxFileSize: maxSizeMB * 1024 * 1024,
-          }}
-          onUploadAdded={() => setUploading(true)}
-          onSuccess={(result) => {
-            setUploading(false);
-            setError(null);
-            handleSuccess(result);
-          }}
-          onError={() => {
-            setUploading(false);
-            setError("No se pudo subir la imagen a Cloudinary");
-          }}
-        >
-          {({ open }) => (
-            <Button
-              type="button"
-              onClick={() => open()}
-              disabled={uploading || disabled}
-              loading={uploading}
-              className={`flex flex-col items-center justify-center w-full ${aspectClass} rounded-lg border-2 border-dashed border-border hover:border-primary/50 hover:bg-surface-raised transition-colors gap-2 p-4`}
-            >
-              {uploading ? "Subiendo..." : "Subir imagen"}
-            </Button>
+        <div>
+          <input
+            type="file"
+            ref={setFileInputRef}
+            accept={accept}
+            onChange={handleFileSelect}
+            disabled={uploading || disabled}
+            className="sr-only"
+            aria-label="Seleccionar archivo"
+          />
+          <Button
+            type="button"
+            onClick={() => fileInputRef?.click()}
+            disabled={uploading || disabled}
+            loading={uploading}
+            className={buttonClass}
+          >
+            {uploading ? "Subiendo..." : "Subir imagen"}
+          </Button>
+          {label && (
+            <p className="text-xs text-muted-foreground text-center">
+              {label}
+            </p>
           )}
-        </CldUploadWidget>
+        </div>
       )}
 
       {error && (
