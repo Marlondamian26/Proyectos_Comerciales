@@ -33,15 +33,23 @@ export function ProfileImageUploader({
     setError(null);
     try {
       if (!url) {
-        await eliminarFotoPerfilAction();
+        const result = await eliminarFotoPerfilAction();
+        if (!result.success) {
+          setError(result.error || "No se pudo eliminar la foto de perfil.");
+          return;
+        }
         setUpdatedImageUrl(null);
         await update();
         router.refresh();
         return;
       }
 
-      await actualizarFotoPerfilAction(url, publicId ?? "");
-      setUpdatedImageUrl(url);
+      const result = await actualizarFotoPerfilAction(url, publicId ?? "");
+      if (!result.success) {
+        setError(result.error || "No se pudo actualizar la foto de perfil.");
+        return;
+      }
+      setUpdatedImageUrl(result.fotoPerfilUrl);
       await update();
       router.refresh();
     } catch (uploadError: unknown) {

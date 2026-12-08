@@ -2258,18 +2258,88 @@ export async function actualizarFotoPerfilAction(url: string, publicId: string) 
     Rol.LOGISTICA,
     Rol.ADMIN,
   ]);
+
+  // Validar que url y publicId sean strings válidos
+  if (typeof url !== "string" || typeof publicId !== "string") {
+    return { success: false, error: "Datos de foto de perfil no válidos" };
+  }
+
+  // Validar que la URL sea de Cloudinary y esté en la carpeta correcta
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  if (!cloudName) {
+    return { success: false, error: "Cloudinary no configurado" };
+  }
+
   try {
-    const result = await profileImageService.actualizarFotoPerfil(
-      session.id,
-      url,
-      publicId
-    );
+    const parsed = new URL(url);
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.hostname !== "res.cloudinary.com" ||
+      !parsed.pathname.startsWith(`/${cloudName}/image/upload/`)
+    ) {
+      return { success: false, error: "La foto debe ser una imagen de Cloudinary" };
+    }
+
+    const uploadPath = parsed.pathname.split("/image/upload/")[1];
+    const segments = uploadPath.split("/");
+    const versionIndex = segments.findIndex((s) => /^v\d+$/.test(s));
+    const assetPath = versionIndex >= 0 ? segments.slice(versionIndex + 1).join("/") : "";
+    const urlPublicId = decodeURIComponent(assetPath).replace(/\.[^/.]+$/, "");
+
+    if (urlPublicId !== publicId) {
+      return { success: false, error: "La URL no corresponde al identificador de la foto" };
+    }
+
+    const avatarFolderPrefix = `mi-pyme/users/${Buffer.from(session.id).toString("base64url")}/avatars/`;
+    if (!publicId.startsWith(avatarFolderPrefix)) {
+      return { success: false, error: "La imagen no pertenece al perfil de este usuario" };
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { id: session.id },
+      select: { fotoPerfilPublicId: true },
+    });
+
+    if (!existingUser) {
+      return { success: false, error: "Usuario no encontrado" };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: session.id },
+        data: { fotoPerfilUrl: url, fotoPerfilPublicId: publicId },
+      });
+      await tx.auditLog.create({
+        data: {
+          eventType: "FOTO_PERFIL_ACTUALIZADA",
+          actorId: session.id,
+          targetId: session.id,
+          meta: { publicId },
+        },
+      });
+    });
+
+    // Eliminar imagen anterior si existe y es diferente
+    if (existingUser.fotoPerfilPublicId && existingUser.fotoPerfilPublicId !== publicId) {
+      try {
+        const cloudinary = (await import("@/lib/cloudinary")).default;
+        await cloudinary.uploader.destroy(existingUser.fotoPerfilPublicId, {
+          resource_type: "image",
+          invalidate: true,
+        });
+      } catch {
+        // No bloquear si falla la eliminación de la anterior
+      }
+    }
+
     revalidatePath("/perfil");
     revalidatePath("/");
-    return result;
+
+    return { success: true, fotoPerfilUrl: url, fotoPerfilPublicId: publicId };
   } catch (error) {
-    console.error("[actualizarFotoPerfilAction] Error:", error);
-    throw error;
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("[actualizarFotoPerfilAction] Error:", errMsg);
+    return { success: false, error: errMsg };
   }
 }
 
@@ -2280,9 +2350,61 @@ export async function eliminarFotoPerfilAction() {
     Rol.LOGISTICA,
     Rol.ADMIN,
   ]);
-  await profileImageService.eliminarFotoPerfil(session.id);
-  revalidatePath("/perfil");
-  revalidatePath("/");
+
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { id: session.id },
+      select: { fotoPerfilPublicId: true },
+    });
+
+    if (!existingUser) {
+      return { success: false, error: "Usuario no encontrado" };
+    }
+
+    if (!existingUser.fotoPerfilPublicId) {
+      return { success: true };
+    }
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const avatarFolderPrefix = `mi-pyme/users/${Buffer.from(session.id).toString("base64url")}/avatars/`;
+    if (!existingUser.fotoPerfilPublicId.startsWith(avatarFolderPrefix)) {
+      return { success: false, error: "La imagen no pertenece al perfil de este usuario" };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: session.id },
+        data: { fotoPerfilUrl: null, fotoPerfilPublicId: null },
+      });
+      await tx.auditLog.create({
+        data: {
+          eventType: "FOTO_PERFIL_ELIMINADA",
+          actorId: session.id,
+          targetId: session.id,
+          meta: {},
+        },
+      });
+    });
+
+    try {
+      const cloudinary = (await import("@/lib/cloudinary")).default;
+      await cloudinary.uploader.destroy(existingUser.fotoPerfilPublicId, {
+        resource_type: "image",
+        invalidate: true,
+      });
+    } catch {
+      // No bloquear si falla la eliminación en Cloudinary
+    }
+
+    revalidatePath("/perfil");
+    revalidatePath("/");
+
+    return { success: true };
+  } catch (error) {
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("[eliminarFotoPerfilAction] Error:", errMsg);
+    return { success: false, error: errMsg };
+  }
 }
 
 export async function cambiarPassword(
