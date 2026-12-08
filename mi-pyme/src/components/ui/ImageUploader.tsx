@@ -105,7 +105,7 @@ export function ImageUploader({
       }
 
       const url = payload.result?.url ?? payload.url ?? "";
-      const publicId = payload.result?.public_id ?? payload.public_id ?? undefined;
+      const publicId = payload.result?.publicId ?? payload.public_id ?? undefined;
 
       if (!url) {
         throw new Error("Cloudinary no devolvió una URL válida");
