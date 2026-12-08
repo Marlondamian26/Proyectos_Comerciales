@@ -16,6 +16,7 @@ interface ImageUploaderProps {
   maxSizeMB?: number;
   disabled?: boolean;
   aspectRatio?: "square" | "video" | "wide";
+  purpose?: "avatar" | "product" | "service" | "combo" | "comprobante" | "hero" | "background";
 }
 
 export function ImageUploader({
@@ -28,6 +29,7 @@ export function ImageUploader({
   maxSizeMB = 5,
   disabled = false,
   aspectRatio = "square",
+  purpose,
 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +90,9 @@ export function ImageUploader({
     try {
       const formData = new FormData();
       formData.append("file", file);
+      if (purpose) {
+        formData.append("purpose", purpose);
+      }
 
       const response = await fetch("/api/upload", {
         method: "POST",

@@ -75,6 +75,7 @@ export function ProfileImageUploader({
             onChange={handleImageChange}
             folder="mi-pyme/perfiles"
             aspectRatio="square"
+            purpose="avatar"
             disabled={loading}
           />
         </div>
