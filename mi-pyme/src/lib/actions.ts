@@ -2258,14 +2258,19 @@ export async function actualizarFotoPerfilAction(url: string, publicId: string) 
     Rol.LOGISTICA,
     Rol.ADMIN,
   ]);
-  const result = await profileImageService.actualizarFotoPerfil(
-    session.id,
-    url,
-    publicId
-  );
-  revalidatePath("/perfil");
-  revalidatePath("/");
-  return result;
+  try {
+    const result = await profileImageService.actualizarFotoPerfil(
+      session.id,
+      url,
+      publicId
+    );
+    revalidatePath("/perfil");
+    revalidatePath("/");
+    return result;
+  } catch (error) {
+    console.error("[actualizarFotoPerfilAction] Error:", error);
+    throw error;
+  }
 }
 
 export async function eliminarFotoPerfilAction() {
