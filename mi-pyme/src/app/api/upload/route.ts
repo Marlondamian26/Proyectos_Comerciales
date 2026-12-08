@@ -119,10 +119,23 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("[Cloudinary Upload] Error:", error);
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("[Cloudinary Upload] Error:", errMsg);
+    console.error("[Cloudinary Upload] Error details:", {
+      fileType: file?.type,
+      fileSize: file?.size,
+      isAvatar,
+      folder: isAvatar
+        ? getCloudinaryAvatarFolder(session.user.id)
+        : getCloudinaryUserFolder(session.user.id),
+    });
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Error al subir la imagen",
+        error: errMsg,
+        details: {
+          fileType: file?.type,
+          fileSize: file?.size,
+        },
       },
       { status: 500 },
     );
