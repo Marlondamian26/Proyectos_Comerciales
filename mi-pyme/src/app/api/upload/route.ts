@@ -28,9 +28,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: configError }, { status: 503 });
   }
 
-  const formData = await req.formData();
-  const file = formData.get("file");
-  const isAvatar = formData.get("purpose") === "avatar";
+  let formData: FormData;
+  let file: File;
+  let isAvatar: boolean;
+
+  try {
+    formData = await req.formData();
+    file = formData.get("file") as File;
+    isAvatar = formData.get("purpose") === "avatar";
+  } catch {
+    return NextResponse.json(
+      { error: "Error al leer el archivo enviado" },
+      { status: 400 },
+    );
+  }
+
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Archivo requerido" }, { status: 400 });
   }
@@ -47,58 +59,72 @@ export async function POST(req: NextRequest) {
   if (file.size > maxSize) {
     return NextResponse.json(
       { error: `El archivo excede ${isAvatar ? "2" : "5"} MB` },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
 
-  const result = await new Promise<{ secure_url: string; public_id: string; resource_type: string }>((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
+  try {
+    const result = await new Promise<{
+      secure_url: string;
+      public_id: string;
+      resource_type: string;
+    }>((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: isAvatar
+            ? getCloudinaryAvatarFolder(session.user.id)
+            : getCloudinaryUserFolder(session.user.id),
+          resource_type: isAvatar
+            ? "image"
+            : file.type === "application/pdf"
+              ? "raw"
+              : "auto",
+          transformation: file.type.startsWith("image/")
+            ? isAvatar
+              ? [
+                  { width: 512, height: 512, crop: "fill", gravity: "auto" },
+                  { quality: "auto:good", fetch_format: "auto" },
+                ]
+              : [
+                  { width: 1200, height: 1200, crop: "limit" },
+                  { quality: "auto:good", fetch_format: "auto" },
+                ]
+            : undefined,
+        },
+        (error, uploadResult) => {
+          if (error || !uploadResult) {
+            reject(error ?? new Error("Upload failed"));
+            return;
+          }
+
+          resolve({
+            secure_url: uploadResult.secure_url,
+            public_id: uploadResult.public_id,
+            resource_type: uploadResult.resource_type,
+          });
+        },
+      );
+
+      Readable.from([buffer]).pipe(uploadStream);
+    });
+
+    return NextResponse.json({
+      success: true,
+      result: {
+        url: result.secure_url,
+        publicId: result.public_id,
+        resourceType: result.resource_type,
+      },
+    });
+  } catch (error) {
+    console.error("[Cloudinary Upload] Error:", error);
+    return NextResponse.json(
       {
-        folder: isAvatar
-          ? getCloudinaryAvatarFolder(session.user.id)
-          : getCloudinaryUserFolder(session.user.id),
-        resource_type: isAvatar
-          ? "image"
-          : file.type === "application/pdf"
-            ? "raw"
-            : "auto",
-        transformation: file.type.startsWith("image/")
-          ? isAvatar
-            ? [
-                { width: 512, height: 512, crop: "fill", gravity: "auto" },
-                { quality: "auto:good", fetch_format: "auto" },
-              ]
-            : [
-                { width: 1200, height: 1200, crop: "limit" },
-                { quality: "auto:good", fetch_format: "auto" },
-              ]
-          : undefined,
+        error: error instanceof Error ? error.message : "Error al subir la imagen",
       },
-      (error, uploadResult) => {
-        if (error || !uploadResult) {
-          reject(error ?? new Error("Upload failed"));
-          return;
-        }
-
-        resolve({
-          secure_url: uploadResult.secure_url,
-          public_id: uploadResult.public_id,
-          resource_type: uploadResult.resource_type,
-        });
-      },
+      { status: 500 },
     );
-
-    Readable.from([buffer]).pipe(uploadStream);
-  });
-
-  return NextResponse.json({
-    success: true,
-    result: {
-      url: result.secure_url,
-      publicId: result.public_id,
-      resourceType: result.resource_type,
-    },
-  });
+  }
 }
