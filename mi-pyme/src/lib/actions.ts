@@ -2287,7 +2287,11 @@ export async function actualizarFotoPerfilAction(url: string, publicId: string) 
     const urlPublicId = decodeURIComponent(assetPath).replace(/\.[^/.]+$/, "");
 
     if (urlPublicId !== publicId) {
-      return { success: false, error: "La URL no corresponde al identificador de la foto" };
+      return { 
+        success: false, 
+        error: `La URL no corresponde al identificador de la foto (URL: ${urlPublicId}, recibido: ${publicId})`,
+        debug: { urlPublicId, publicId, url }
+      };
     }
 
     const avatarFolderPrefix = `mi-pyme/users/${Buffer.from(session.id).toString("base64url")}/avatars/`;
