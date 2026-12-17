@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Favicon y logo móvil**: el activo tipado como logotipo interior fue normalizado a
+  `Logotipo-pin-interior.png`; se configuró como favicon mediante `metadata.icons` y se
+  eliminó el `favicon.ico` heredado de `src/app/`.
 - **ReservaService.ts**: `const fechaIni = new Date` (sin paréntesis) → `new Date(datos.fechaHoraInicio)`.
   El typo asignaba la función constructora `Date` en lugar de una instancia, causando
   `TypeError: fechaIni.getTime is not a function` en runtime.

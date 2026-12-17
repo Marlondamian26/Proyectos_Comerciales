@@ -261,7 +261,6 @@ Mientras `mustChangePassword === true`, el middleware permite **únicamente**:
 | `/api/perfil` | Server Action de cambio de password |
 | `/auth/*` | Login, logout, recuperar (para cerrar sesión) |
 | `/_next/*` | Assets estáticos |
-| `/favicon.ico` | Favicon |
 
 **Cualquier otra ruta** redirige a `/perfil/cambiar-password`. Esto incluye `/`,
 `/admin`, `/cliente`, `/catalogo`, etc.

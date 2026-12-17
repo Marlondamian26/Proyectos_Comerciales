@@ -76,7 +76,7 @@ export function Navbar({ userRol }: NavbarProps) {
               className="hidden lg:flex h-7 w-auto object-contain sm:h-9 dark:brightness-0 dark:invert"
             />
             <Image
-              src="/images/logos/Logotipo-pin-interior.jpn.png"
+              src="/images/logos/Logotipo-pin-interior.png"
               alt="Mi-Pyme"
               width={140}
               height={40}

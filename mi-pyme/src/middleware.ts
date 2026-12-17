@@ -37,8 +37,7 @@ export async function middleware(req: NextRequest) {
       const isAllowedPath =
         mustChangePasswordPaths.some((path) => pathname.startsWith(path)) ||
         pathname.startsWith("/auth/") ||
-        pathname.startsWith("/_next") ||
-        pathname === "/favicon.ico";
+        pathname.startsWith("/_next");
 
       if (!isAllowedPath) {
         return NextResponse.redirect(new URL("/perfil/cambiar-password", req.url));
@@ -111,6 +110,6 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-     "/((?!api/auth|api/test|api/keep-alive|_next/static|_next/image|favicon.ico|public/|images/).*)",
+     "/((?!api/auth|api/test|api/keep-alive|_next/static|_next/image|public/|images/).*)",
   ],
 };

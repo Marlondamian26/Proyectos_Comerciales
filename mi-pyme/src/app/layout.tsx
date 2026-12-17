@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     "reservas",
     "logística",
   ],
+  icons: {
+    icon: "/images/logos/Logotipo-pin-interior.png?v=2",
+    shortcut: "/images/logos/Logotipo-pin-interior.png?v=2",
+    apple: "/images/logos/Logotipo-pin-interior.png?v=2",
+  },
   viewport: {
     width: "device-width",
     initialScale: 1,
