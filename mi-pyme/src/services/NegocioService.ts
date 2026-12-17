@@ -48,6 +48,7 @@ export class NegocioService extends Service {
     return prisma.negocio.findUnique({
       where: { id },
       include: {
+        areas: { include: { area: true } },
         area: true,
         subareas: { include: { subarea: true } },
         horarios: true,
@@ -64,6 +65,7 @@ export class NegocioService extends Service {
         OR: [{ userId }, { negocioUsuarios: { some: { userId } } }],
       },
       include: {
+        areas: { include: { area: true } },
         area: true,
         subareas: { include: { subarea: true } },
         horarios: { orderBy: { diaSemana: "asc" } },
@@ -110,13 +112,48 @@ export class NegocioService extends Service {
       permiteEnvio: datos.permiteEnvio,
     };
 
-    if (datos.areaId !== undefined) {
-      data.areaId = datos.areaId;
-    }
+    const requestedAreaIds = datos.areaIds ?? (datos.areaId ? [datos.areaId] : undefined);
+    const negocio = await prisma.$transaction(async (tx) => {
+      if (requestedAreaIds !== undefined) {
+        const areaIds = [...new Set(requestedAreaIds)];
+        if (areaIds.length === 0) {
+          throw new BusinessError("Selecciona al menos un área", "VALIDACION", 400);
+        }
+        const areas = await tx.area.findMany({
+          where: { id: { in: areaIds }, activo: true },
+          select: { id: true },
+        });
+        if (areas.length !== areaIds.length) {
+          throw new BusinessError(
+            "Una o más áreas no existen o ya no están disponibles",
+            "VALIDACION",
+            400
+          );
+        }
+      }
 
-    const negocio = await prisma.negocio.update({
-      where: { id },
-      data,
+      if (datos.areaId !== undefined && requestedAreaIds === undefined) {
+        data.areaId = datos.areaId;
+      }
+
+      const updated = await tx.negocio.update({
+        where: { id },
+        data,
+      });
+
+      if (requestedAreaIds !== undefined) {
+        const areaIds = [...new Set(requestedAreaIds)];
+        await tx.negocioArea.deleteMany({ where: { negocioId: id } });
+        await tx.negocioArea.createMany({
+          data: areaIds.map((areaId) => ({ negocioId: id, areaId })),
+        });
+        await tx.negocio.update({
+          where: { id },
+          data: { areaId: areaIds[0] },
+        });
+      }
+
+      return updated;
     });
 
     this.invalidateCache(negocio.id);
@@ -371,7 +408,7 @@ export class NegocioService extends Service {
   async listarNegociosPendientes(): Promise<Negocio[]> {
     return prisma.negocio.findMany({
       where: { estado: "PENDIENTE_APROBACION" },
-      include: { area: true, user: true },
+      include: { areas: { include: { area: true } }, area: true, user: true },
       orderBy: { createdAt: "desc" },
     });
   }
@@ -379,7 +416,7 @@ export class NegocioService extends Service {
   async listarNegociosPorEstado(estado: string): Promise<Negocio[]> {
     return prisma.negocio.findMany({
       where: { estado: estado as "PENDIENTE_APROBACION" | "ACTIVO" | "SUSPENDIDO" | "RECHAZADO" },
-      include: { area: true, user: true },
+      include: { areas: { include: { area: true } }, area: true, user: true },
       orderBy: { updatedAt: "desc" },
     });
   }

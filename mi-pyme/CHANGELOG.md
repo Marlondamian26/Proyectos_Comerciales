@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Negocio multi-área**: `Negocio` y `SolicitudAltaNegocio` admiten múltiples áreas mediante
+  `NegocioArea` y `SolicitudAltaNegocioArea`, con migración automática de los datos históricos.
+- Formularios de registro y perfil con selección múltiple de áreas y filtrado compatible de subáreas.
+- Panel administrativo y catálogo preparados para mostrar y filtrar todas las áreas de un negocio.
 - **src/tests/regresion-typos.test.ts**: Tests de regresión para los typos corregidos.
   Incluye tests de tipo (`@ts-expect-error` para `fechaHoraFincio`) y tests de runtime
   (`toBeInstanceOf(Date)` / `typeof getTime === "function"`).

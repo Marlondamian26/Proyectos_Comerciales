@@ -145,9 +145,10 @@ export class CatalogService extends Service {
     const negocios = await prisma.negocio.findMany({
       where: {
         activo: params.activo ?? true,
-        ...(params.areaId && { areaId: params.areaId }),
+        ...(params.areaId && { areas: { some: { areaId: params.areaId } } }),
       },
       include: {
+        areas: { include: { area: true } },
         area: true,
         subareas: {
           include: {
@@ -180,7 +181,10 @@ export class CatalogService extends Service {
       where.subareaId = params.subareaId;
     }
     if (params.areaId) {
-      where.subarea = { areaId: params.areaId };
+      where.OR = [
+        { subarea: { areaId: params.areaId } },
+        { negocio: { areas: { some: { areaId: params.areaId } } } },
+      ];
     }
     if (params.disponibleHoy !== undefined) {
       where.disponibleHoy = params.disponibleHoy;
@@ -220,7 +224,10 @@ export class CatalogService extends Service {
       where.subareaId = params.subareaId;
     }
     if (params.areaId) {
-      where.subarea = { areaId: params.areaId };
+      where.OR = [
+        { subarea: { areaId: params.areaId } },
+        { negocio: { areas: { some: { areaId: params.areaId } } } },
+      ];
     }
 
     const servicios = await prisma.servicio.findMany({

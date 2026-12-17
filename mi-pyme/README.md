@@ -35,6 +35,7 @@ El proyecto está desplegado en producción en [Vercel](https://mi-pyme-seven.ve
 ## Características principales
 
 - **Marketplace multi-negocio:** múltiples PYMES operando en una misma plataforma con catálogos independientes.
+- **Multi-área por negocio:** cada PYME puede pertenecer a varias áreas y aparecer en los filtros públicos correspondientes.
 - **Gestión de productos y servicios:** catálogos, precios, disponibilidad y reservas.
 - **Logística y transporte:** seguimiento de envíos y rutas de entrega.
 - **Pagos y facturación:** integración con métodos de pago y generación de comprobantes fiscales.

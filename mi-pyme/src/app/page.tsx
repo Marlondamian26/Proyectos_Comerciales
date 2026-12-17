@@ -484,12 +484,17 @@ function getBgImages(
                     </p>
                   )}
                     <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
-                      {negocio.area && (
+                      {negocio.areas?.length ? (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {negocio.areas.map((item) => item.area.nombre).join(", ")}
+                        </span>
+                      ) : negocio.area ? (
                         <span className="flex items-center gap-1">
                           <MapPin className="h-3.5 w-3.5" />
                           {negocio.area.nombre}
                         </span>
-                      )}
+                      ) : null}
                       {negocio.subareas.length > 0 && (
                         <span className="flex items-center gap-1">
                           <Star className="h-3.5 w-3.5" />
@@ -569,12 +574,17 @@ function getBgImages(
                       </p>
                     )}
                     <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
-                      {negocio.area && (
+                      {negocio.areas?.length ? (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {negocio.areas.map((item) => item.area.nombre).join(", ")}
+                        </span>
+                      ) : negocio.area ? (
                         <span className="flex items-center gap-1">
                           <MapPin className="h-3.5 w-3.5" />
                           {negocio.area.nombre}
                         </span>
-                      )}
+                      ) : null}
                       <span className="flex items-center gap-1">
                         <Truck className="h-3.5 w-3.5" />
                         Logística

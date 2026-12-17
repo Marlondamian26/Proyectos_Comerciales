@@ -16,6 +16,7 @@ export default async function NegocioDetallePage({
   const negocio = await prisma.negocio.findUnique({
     where: { id },
     include: {
+      areas: { include: { area: true } },
       area: true,
       subareas: { include: { subarea: true } },
     },
@@ -43,12 +44,17 @@ export default async function NegocioDetallePage({
             <p className="mt-3 text-muted-foreground">{negocio.descripcion}</p>
           )}
           <div className="mt-5 flex flex-wrap gap-4 text-sm text-muted-foreground">
-            {negocio.area && (
+            {negocio.areas.length > 0 ? (
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" />
+                {negocio.areas.map((item) => item.area.nombre).join(", ")}
+              </span>
+            ) : negocio.area ? (
               <span className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 {negocio.area.nombre}
               </span>
-            )}
+            ) : null}
           </div>
           <div className="mt-8">
             <Button asChild size="lg">

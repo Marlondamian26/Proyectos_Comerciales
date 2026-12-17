@@ -55,6 +55,8 @@ export async function setupTestData() {
   await prisma.$executeRawUnsafe(`DELETE FROM "PreferenciaMonedaUsuario";`);
   await prisma.$executeRawUnsafe(`DELETE FROM "TasaCambio";`);
   await prisma.$executeRawUnsafe(`DELETE FROM "PreferenciaNotificacion";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "solicitud_alta_negocio_area";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "negocio_area";`);
   await prisma.$executeRawUnsafe(`DELETE FROM "NegocioSubarea";`);
   await prisma.$executeRawUnsafe(`DELETE FROM "Negocio";`);
   await prisma.$executeRawUnsafe(`DELETE FROM "User";`);
@@ -85,6 +87,9 @@ export async function setupTestData() {
       modoPrecio: "IVA_INCLUIDO",
       nit: "123456789",
     },
+  });
+  await prisma.negocioArea.create({
+    data: { negocioId: negocio.id, areaId: area.id },
   });
 
   await prisma.negocioSubarea.create({

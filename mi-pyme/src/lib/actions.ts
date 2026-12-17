@@ -193,7 +193,7 @@ export async function listarSubareas(areaId?: string) {
           negocios: {
             some: {
               negocio: {
-                areaId: areaId,
+                areas: { some: { areaId } },
               },
             },
           },
@@ -220,6 +220,7 @@ export async function listarNegocios(options?: {
     return prisma.negocio.findMany({
       where: { activo: true },
       include: {
+        areas: { include: { area: true } },
         area: true,
         subareas: {
           include: {
@@ -258,7 +259,12 @@ export async function obtenerNegocioDelUsuario(usuarioId: string) {
   return cachedQuery(cacheKeys.usuario.negocio(usuarioId), async () => {
     const negocio = await prisma.negocio.findFirst({
       where: { userId: usuarioId, activo: true },
-      include: { area: true, subareas: true, horarios: { orderBy: { diaSemana: "asc" } } },
+      include: {
+        areas: { include: { area: true } },
+        area: true,
+        subareas: { include: { subarea: true } },
+        horarios: { orderBy: { diaSemana: "asc" } },
+      },
     });
     return negocio;
   });
@@ -3060,6 +3066,8 @@ export async function actualizarNegocioAction(
   datos: {
     nombre?: string;
     descripcion?: string | null;
+    areaIds?: string[];
+    /** @deprecated Usar areaIds. */
     areaId?: string | null;
     subareaIds?: string[];
     provincia?: string | null;

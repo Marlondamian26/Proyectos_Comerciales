@@ -126,6 +126,7 @@ model Negocio {
   motivoRechazo             String?
   aprobadoPorId             String?
   aprobadoEn                DateTime?
+  /// @deprecated Mantener temporalmente para migracion; usar areas.
   areaId                    String?
   userId                    String?
   provincia                 String?
@@ -155,6 +156,7 @@ model Negocio {
   cupones                   Cupon[]
   facturas                  Factura[]
   horarios                  HorarioNegocio[]
+  areas                     NegocioArea[]
   aprobadoPor               User?             @relation("Negocio_aprobadoPorIdToUser", fields: [aprobadoPorId], references: [id])
   area                      Area?             @relation(fields: [areaId], references: [id])
   user                      User?             @relation(fields: [userId], references: [id])
@@ -203,9 +205,24 @@ model Area {
   activo               Boolean                @default(true)
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
+  areasNegocio         NegocioArea[]
+  solicitudesNegocio   SolicitudAltaNegocioArea[]
   negocios             Negocio[]
   SolicitudAltaNegocio SolicitudAltaNegocio[]
   subareas             Subarea[]
+}
+
+model NegocioArea {
+  negocioId String
+  areaId    String
+  createdAt DateTime @default(now())
+
+  negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  area    Area    @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@id([negocioId, areaId])
+  @@index([areaId])
+  @@map("negocio_area")
 }
 
 model Subarea {
@@ -801,8 +818,10 @@ model SolicitudAltaNegocio {
   direccion     String?
   provincia       String?
   municipio       String?
+  /// @deprecated Mantener temporalmente para migracion; usar areas.
   areaId          String?
   area            Area?           @relation(fields: [areaId], references: [id])
+  areas           SolicitudAltaNegocioArea[]
   subareaIds      String?
   alcanceNacional Boolean         @default(false)
   tiposEnvio      String?
@@ -817,6 +836,19 @@ model SolicitudAltaNegocio {
   @@index([userId])
   @@index([tipo])
   @@index([estado])
+}
+
+model SolicitudAltaNegocioArea {
+  solicitudId String
+  areaId      String
+  createdAt   DateTime @default(now())
+
+  solicitud SolicitudAltaNegocio @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  area      Area                 @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@id([solicitudId, areaId])
+  @@index([areaId])
+  @@map("solicitud_alta_negocio_area")
 }
 
 /// Notificación multicanal para usuarios (in-app + email)

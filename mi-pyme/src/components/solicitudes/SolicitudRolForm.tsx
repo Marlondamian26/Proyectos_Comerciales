@@ -6,6 +6,7 @@ import { crearSolicitudAltaAction } from "@/lib/actions";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
+import MultiSelect from "@/components/ui/MultiSelect";
 import { useToast } from "@/components/ui/Toast";
 import { Area, Subarea } from "@/generated/prisma/client";
 import { MapPin, Building2, Phone, Mail, Truck } from "lucide-react";
@@ -27,7 +28,7 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
 
   const [nombreNegocio, setNombreNegocio] = useState("");
   const [descripcion, setDescripcion] = useState("");
-  const [areaId, setAreaId] = useState<string | null>(null);
+  const [areaIds, setAreaIds] = useState<string[]>([]);
   const [subareaIds, setSubareaIds] = useState<string[]>([]);
   const [provincia, setProvincia] = useState("");
   const [municipio, setMunicipio] = useState("");
@@ -50,7 +51,8 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
         nombreNegocio,
         tipo,
         descripcion: descripcion || undefined,
-        areaId: tipo === "NEGOCIO" ? areaId ?? undefined : undefined,
+        areaIds: tipo === "NEGOCIO" ? areaIds : undefined,
+        areaId: tipo === "NEGOCIO" ? areaIds[0] : undefined,
         subareaIds: tipo === "NEGOCIO" ? subareaIds : undefined,
         provincia: provincia || undefined,
         municipio: municipio || undefined,
@@ -70,7 +72,12 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
     }
   };
 
-  const subareasOptions = areaId ? (subareasByArea[areaId]?.map((s) => ({ value: s.id, label: s.nombre })) ?? []) : [];
+  const subareasOptions = areaIds.flatMap((areaId) =>
+    subareasByArea[areaId]?.map((subarea) => ({
+      value: subarea.id,
+      label: subarea.nombre,
+    })) ?? []
+  );
 
   return (
     <Card>
@@ -153,19 +160,29 @@ export default function SolicitudRolForm({ areas, subareasByArea }: Props) {
           {tipo === "NEGOCIO" ? (
             <>
               <div>
-                <Select
-                  label="Categoría (área)"
-                  value={areaId ?? ""}
-                  onChange={(e) => { setAreaId(e.target.value); setSubareaIds([]); }}
+                <MultiSelect
+                  label="Categorías (áreas)"
+                  value={areaIds}
+                  onChange={(nextAreaIds) => {
+                    setAreaIds(nextAreaIds);
+                    const validSubareaIds = new Set(
+                      nextAreaIds.flatMap((areaId) =>
+                        subareasByArea[areaId]?.map((subarea) => subarea.id) ?? []
+                      )
+                    );
+                    setSubareaIds((current) =>
+                      current.filter((subareaId) => validSubareaIds.has(subareaId))
+                    );
+                  }}
                   options={areaOptions}
-                  placeholder="Selecciona una categoría"
+                  placeholder="Selecciona al menos una categoría"
                   required
                 />
               </div>
 
               <fieldset className="space-y-2">
                 <legend className="text-sm font-semibold">Subcategorías</legend>
-                {!areaId ? (
+                {areaIds.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     Primero selecciona un área.
                   </p>

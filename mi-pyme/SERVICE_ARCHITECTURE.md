@@ -2,6 +2,20 @@
 
 > Véase también: **[Panel de Autogestión de Negocio — Fase 1, Punto 3](#panel-de-autogesti-n-de-negocio)**
 
+## Relación multi-área de Negocio
+
+Los negocios y sus solicitudes pueden pertenecer a varias áreas mediante las tablas puente
+`NegocioArea` y `SolicitudAltaNegocioArea`. Los campos escalares `Negocio.areaId` y
+`SolicitudAltaNegocio.areaId` se conservan temporalmente como compatibilidad histórica y
+como fallback de lectura, pero las operaciones nuevas usan `areaIds`.
+
+- `NegocioService.actualizarNegocio`: reemplaza las áreas mediante una transacción.
+- `SolicitudAltaService.crearSolicitud`: crea la solicitud y todas sus áreas.
+- `SolicitudAltaService.aprobarSolicitud`: copia todas las áreas a `NegocioArea`.
+- `CatalogService.listarNegocios`: filtra con `areas: { some: { areaId } }`.
+- La migración `20261217212000_multi_area` copia los valores históricos escalares a las
+  tablas puente sin pérdida.
+
 ## Visión General
 
 La disponibilidad diaria permite a los negocios definir cuántas unidades de un

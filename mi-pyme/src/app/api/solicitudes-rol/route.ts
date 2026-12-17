@@ -33,6 +33,13 @@ function isSolicitudInput(value: unknown): value is SolicitudAltaDTO {
     return false;
   }
   if (
+    value.areaIds !== undefined &&
+    (!Array.isArray(value.areaIds) ||
+      !value.areaIds.every((item) => typeof item === "string"))
+  ) {
+    return false;
+  }
+  if (
     value.tiposEnvio !== undefined &&
     (!Array.isArray(value.tiposEnvio) ||
       !value.tiposEnvio.every((item) => typeof item === "string"))

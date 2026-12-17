@@ -21,6 +21,7 @@ interface SolicitudConRelations {
   subareaIds: string | null;
   motivoRechazo: string | null;
   createdAt: Date;
+  areas?: Array<{ areaId: string; area: { nombre: string } }>;
   area?: { nombre: string } | null;
   user?: { email: string; nombre: string | null };
   aprobadoPor?: { nombre: string | null } | null;
@@ -91,7 +92,11 @@ export default async function SolicitudDetallePage({ params }: Props) {
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground uppercase">Área</label>
-                <p className="mt-1 font-medium">{solicitud.area?.nombre ?? "—"}</p>
+                <p className="mt-1 font-medium">
+                  {solicitud.areas && solicitud.areas.length > 0
+                    ? solicitud.areas.map((item) => item.area.nombre).join(", ")
+                    : solicitud.area?.nombre ?? "—"}
+                </p>
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground uppercase">Provincia</label>
@@ -113,7 +118,7 @@ export default async function SolicitudDetallePage({ params }: Props) {
                 <label className="text-xs font-medium text-muted-foreground uppercase">Dirección</label>
                 <p className="mt-1 font-medium">{solicitud.direccion ?? "—"}</p>
               </div>
-              {solicitud.area && (
+              {((solicitud.areas && solicitud.areas.length > 0) || solicitud.area) && (
                 <div>
                   <label className="text-xs font-medium text-muted-foreground uppercase">Subáreas</label>
                   <p className="mt-1 font-medium">

@@ -31,6 +31,7 @@ const TIPOS_SOLICITUD: readonly string[] = ["NEGOCIO", "LOGISTICA"];
 type SolicitudListItem = Prisma.SolicitudAltaNegocioGetPayload<{
   include: {
     user: { select: { id: true; email: true; nombre: true } };
+    areas: { include: { area: true } };
     area: true;
   };
 }>;
@@ -145,8 +146,11 @@ export class SolicitudAltaService extends Service {
     }
     const telefono = datos.telefono.trim();
     const emailContacto = datos.emailContacto.trim().toLowerCase();
-    if (tipo === "NEGOCIO" && !datos.areaId) {
-      throw new BusinessError("Selecciona el área del negocio", "VALIDACION", 400);
+    const areaIds = tipo === "NEGOCIO"
+      ? [...new Set(datos.areaIds ?? (datos.areaId ? [datos.areaId] : []))]
+      : [];
+    if (tipo === "NEGOCIO" && areaIds.length === 0) {
+      throw new BusinessError("Selecciona al menos un área del negocio", "VALIDACION", 400);
     }
     if (
       datos.subareaIds !== undefined &&
@@ -217,25 +221,25 @@ export class SolicitudAltaService extends Service {
           }
 
           if (tipo === "NEGOCIO") {
-            const area = await tx.area.findUnique({
-              where: { id: datos.areaId! },
-              select: { id: true, activo: true },
+            const areas = await tx.area.findMany({
+              where: { id: { in: areaIds }, activo: true },
+              select: { id: true },
             });
-            if (!area || !area.activo) {
-              throw new BusinessError("El área seleccionada no está disponible", "VALIDACION", 400);
+            if (areas.length !== areaIds.length) {
+              throw new BusinessError("Una o más áreas no están disponibles", "VALIDACION", 400);
             }
             if (subareaIds.length > 0) {
               const subareas = await tx.subarea.findMany({
                 where: {
                   id: { in: subareaIds },
-                  areaId: area.id,
+                  areaId: { in: areaIds },
                   activo: true,
                 },
                 select: { id: true },
               });
               if (subareas.length !== subareaIds.length) {
                 throw new BusinessError(
-                  "Una o más subáreas no pertenecen al área seleccionada o ya no están disponibles",
+                  "Una o más subáreas no pertenecen a las áreas seleccionadas o ya no están disponibles",
                   "VALIDACION",
                   400
                 );
@@ -249,7 +253,7 @@ export class SolicitudAltaService extends Service {
               tipo,
               nombreNegocio: datos.nombreNegocio.trim(),
               descripcion: datos.descripcion?.trim() || undefined,
-              areaId: tipo === "NEGOCIO" ? datos.areaId ?? undefined : undefined,
+              areaId: tipo === "NEGOCIO" ? areaIds[0] : undefined,
               subareaIds:
                 tipo === "NEGOCIO" && subareaIds.length > 0
                   ? JSON.stringify(subareaIds)
@@ -265,6 +269,14 @@ export class SolicitudAltaService extends Service {
               estado: "PENDIENTE_APROBACION",
             },
           });
+          if (tipo === "NEGOCIO" && areaIds.length > 0) {
+            await tx.solicitudAltaNegocioArea.createMany({
+              data: areaIds.map((areaId) => ({
+                solicitudId: created.id,
+                areaId,
+              })),
+            });
+          }
 
           await tx.auditLog.create({
             data: {
@@ -310,6 +322,7 @@ export class SolicitudAltaService extends Service {
       where: { userId: usuarioId },
       include: {
         user: { select: { id: true, email: true, nombre: true } },
+        areas: { include: { area: true } },
         area: true,
       },
       orderBy: { createdAt: "desc" },
@@ -354,6 +367,7 @@ export class SolicitudAltaService extends Service {
       },
       include: {
         user: { select: { id: true, email: true, nombre: true } },
+        areas: { include: { area: true } },
         area: true,
       },
       orderBy: { createdAt: "desc" },
@@ -371,6 +385,7 @@ export class SolicitudAltaService extends Service {
       where: { id },
       include: {
         user: { select: { id: true, email: true, nombre: true } },
+        areas: { include: { area: true } },
         area: true,
       },
     });
@@ -449,7 +464,7 @@ export class SolicitudAltaService extends Service {
 
         const solicitud = await tx.solicitudAltaNegocio.findUnique({
           where: { id: solicitudId },
-          include: { user: true, area: true },
+          include: { user: true, areas: { include: { area: true } }, area: true },
         });
         if (!solicitud) {
           throw new BusinessError("Solicitud no encontrada", "NO_ENCONTRADO", 404);
@@ -491,19 +506,28 @@ export class SolicitudAltaService extends Service {
         let proveedorLogistico: ProveedorLogistico | null = null;
 
         if (solicitud.tipo === "NEGOCIO") {
+          const areaIds = [
+            ...new Set(
+              solicitud.areas.length > 0
+                ? solicitud.areas.map((item) => item.areaId)
+                : solicitud.areaId
+                  ? [solicitud.areaId]
+                  : []
+            ),
+          ];
+          if (areaIds.length === 0) {
+            throw new BusinessError(
+              "La solicitud no indica áreas",
+              "DATOS_SOLICITUD_INVALIDOS",
+              409
+            );
+          }
           const subareaIds = parseSubareaIds(solicitud.subareaIds);
           if (subareaIds.length > 0) {
-            if (!solicitud.areaId) {
-              throw new BusinessError(
-                "La solicitud no indica el área de las subáreas",
-                "DATOS_SOLICITUD_INVALIDOS",
-                409
-              );
-            }
             const subareas = await tx.subarea.findMany({
               where: {
                 id: { in: subareaIds },
-                areaId: solicitud.areaId,
+                areaId: { in: areaIds },
                 activo: true,
               },
               select: { id: true },
@@ -535,7 +559,7 @@ export class SolicitudAltaService extends Service {
               descripcion: solicitud.descripcion ?? undefined,
               slug,
               estado: "ACTIVO",
-              areaId: solicitud.areaId ?? undefined,
+              areaId: areaIds[0],
               userId: solicitud.userId,
               provincia: solicitud.provincia ?? undefined,
               municipio: solicitud.municipio ?? undefined,
@@ -547,6 +571,12 @@ export class SolicitudAltaService extends Service {
               aprobadoPorId: adminId,
               aprobadoEn: new Date(),
             },
+          });
+          await tx.negocioArea.createMany({
+            data: areaIds.map((areaId) => ({
+              negocioId: negocio!.id,
+              areaId,
+            })),
           });
           if (subareaIds.length > 0) {
             await tx.negocioSubarea.createMany({

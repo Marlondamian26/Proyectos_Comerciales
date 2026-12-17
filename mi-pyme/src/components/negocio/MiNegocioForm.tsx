@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input, Textarea, Select } from "@/components/ui/Input";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import MultiSelect from "@/components/ui/MultiSelect";
 import { actualizarNegocioAction, actualizarSubareasNegocioAction, listarSubareasAction } from "@/lib/actions";
 import type { NegocioConHorarios } from "@/shared/negocio.types";
 import { MUNICIPIOS_LA_HABANA, MUNICIPIOS_PINAR_DEL_RIO, PROVINCIAS_CUBA } from "@/core/ubicaciones";
@@ -27,22 +28,51 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
   const [direccion, setDireccion] = useState(negocio.direccion ?? "");
   const [provincia, setProvincia] = useState(negocio.provincia ?? "");
   const [municipio, setMunicipio] = useState(negocio.municipio ?? "");
-  const [areaId, setAreaId] = useState(negocio.areaId ?? "");
+  const initialAreaIds = (negocio as NegocioConHorarios & {
+    areas?: Array<{ areaId: string }>;
+  }).areas?.map((item) => item.areaId) ?? (negocio.areaId ? [negocio.areaId] : []);
+  const [areaIds, setAreaIds] = useState<string[]>(initialAreaIds);
   const [permiteReservas, setPermiteReservas] = useState(negocio.permiteReservas);
   const [permiteEnvio, setPermiteEnvio] = useState(negocio.permiteEnvio);
   const [subareas, setSubareas] = useState<SubareaOption[]>([]);
-  const [selectedSubareas, setSelectedSubareas] = useState<string[]>([]);
+  const [selectedSubareas, setSelectedSubareas] = useState<string[]>(
+    ((negocio as NegocioConHorarios & {
+      subareas?: Array<{ subareaId: string }>;
+    }).subareas ?? []).map((item) => item.subareaId)
+  );
   const [loading, setLoading] = useState(false);
   const { success, error: errorToast } = useToast();
 
-  const handleAreaChange = async (newAreaId: string) => {
-    setAreaId(newAreaId || "");
-    if (newAreaId) {
-      const subs = await listarSubareasAction(newAreaId);
-      setSubareas(subs.map((s) => ({ value: s.id, label: s.nombre })));
-    } else {
-      setSubareas([]);
+  useEffect(() => {
+    if (areaIds.length === 0) {
+      return;
     }
+    void Promise.all(areaIds.map((areaId) => listarSubareasAction(areaId))).then((groups) => {
+      const unique = new Map(
+        groups.flat().map((subarea) => [subarea.id, { value: subarea.id, label: subarea.nombre }])
+      );
+      setSubareas(Array.from(unique.values()));
+    });
+  }, [areaIds]);
+
+  const handleAreaChange = async (newAreaIds: string[]) => {
+    setAreaIds(newAreaIds);
+    const groups = await Promise.all(
+      newAreaIds.map((areaId) => listarSubareasAction(areaId))
+    );
+    const options = Array.from(
+      new Map(
+        groups.flat().map((subarea) => [
+          subarea.id,
+          { value: subarea.id, label: subarea.nombre },
+        ])
+      ).values()
+    );
+    const validSubareaIds = new Set(options.map((option) => option.value));
+    setSubareas(options);
+    setSelectedSubareas((current) =>
+      current.filter((subareaId) => validSubareaIds.has(subareaId))
+    );
   };
 
   const toggleSubarea = (subareaId: string) => {
@@ -60,7 +90,8 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
       await actualizarNegocioAction(negocio.id, {
         nombre,
         descripcion: descripcion || null,
-        areaId: areaId || null,
+        areaIds,
+        areaId: areaIds[0] ?? null,
         provincia: provincia || null,
         municipio: municipio || null,
         telefono: telefono || null,
@@ -109,12 +140,13 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
               placeholder="Breve descripción de tu negocio"
               rows={4}
             />
-            <Select
-              label="Área"
-              value={areaId ?? ""}
-              onChange={(e) => handleAreaChange(e.target.value)}
+            <MultiSelect
+              label="Áreas"
+              value={areaIds}
+              onChange={handleAreaChange}
               options={areaOptions}
-              placeholder="Selecciona un área"
+              placeholder="Selecciona al menos un área"
+              required
             />
           </div>
 
@@ -207,7 +239,7 @@ export default function MiNegocioForm({ negocio, areas }: Props) {
                   >
                     <Checkbox
                       checked={selectedSubareas.includes(sub.value)}
-                      onChange={(e) => toggleSubarea(sub.value)}
+                      onChange={() => toggleSubarea(sub.value)}
                     />
                     {sub.label}
                   </label>

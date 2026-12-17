@@ -20,6 +20,8 @@ export interface CrearUsuarioAdminInput {
   negocio?: {
     nombre: string;
     descripcion?: string;
+    areaIds?: string[];
+    /** @deprecated Usar areaIds. */
     areaId?: string;
     provincia?: string;
     municipio?: string;
@@ -233,13 +235,22 @@ export class AdminUserService extends Service {
         let negocioId: string | null = null;
         let proveedorId: string | null = null;
         if (datos.rol === "NEGOCIO" && datos.negocio) {
-          if (datos.negocio.areaId) {
-            const area = await tx.area.findUnique({
-              where: { id: datos.negocio.areaId },
-              select: { id: true, activo: true },
+          const areaIds = [
+            ...new Set(
+              datos.negocio.areaIds ??
+                (datos.negocio.areaId ? [datos.negocio.areaId] : [])
+            ),
+          ];
+          if (areaIds.length === 0) {
+            throw new BusinessError("Selecciona al menos un área", "VALIDACION", 400);
+          }
+          if (areaIds.length > 0) {
+            const areas = await tx.area.findMany({
+              where: { id: { in: areaIds }, activo: true },
+              select: { id: true },
             });
-            if (!area || !area.activo) {
-              throw new BusinessError("El área seleccionada no está disponible", "VALIDACION", 400);
+            if (areas.length !== areaIds.length) {
+              throw new BusinessError("Una o más áreas no están disponibles", "VALIDACION", 400);
             }
           }
 
@@ -255,7 +266,7 @@ export class AdminUserService extends Service {
               nombre: datos.negocio.nombre.trim(),
               descripcion: datos.negocio.descripcion?.trim() || undefined,
               slug,
-              areaId: datos.negocio.areaId || undefined,
+              areaId: areaIds[0],
               provincia: datos.negocio.provincia?.trim() || undefined,
               municipio: datos.negocio.municipio?.trim() || undefined,
               telefono: datos.negocio.telefono?.trim() || undefined,
@@ -266,6 +277,12 @@ export class AdminUserService extends Service {
               aprobadoPorId: adminId,
               aprobadoEn: new Date(),
             },
+          });
+          await tx.negocioArea.createMany({
+            data: areaIds.map((areaId) => ({
+              negocioId: profile.id,
+              areaId,
+            })),
           });
           negocioId = profile.id;
           await tx.horarioNegocio.createMany({

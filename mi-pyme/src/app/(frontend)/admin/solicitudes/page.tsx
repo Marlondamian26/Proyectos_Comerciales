@@ -138,8 +138,10 @@ export default async function AdminSolicitudesPage({
                         {solicitud.user.nombre ?? solicitud.user.email}
                       </p>
                       <p>
-                        <span className="text-muted-foreground">Área: </span>
-                        {solicitud.area?.nombre ?? "—"}
+                        <span className="text-muted-foreground">Áreas: </span>
+                        {solicitud.areas.length > 0
+                          ? solicitud.areas.map((item) => item.area.nombre).join(", ")
+                          : solicitud.area?.nombre ?? "—"}
                       </p>
                       <p>
                         <span className="text-muted-foreground">Provincia: </span>

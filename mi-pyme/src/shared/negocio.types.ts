@@ -28,6 +28,8 @@ export interface NegocioDTO {
   nombre: string;
   descripcion?: string | null;
   slug?: string;
+  areaIds?: string[];
+  /** @deprecated Usar areaIds. */
   areaId?: string | null;
   subareaIds?: string[];
   provincia?: string | null;
@@ -53,6 +55,8 @@ export interface SolicitudAltaDTO {
   tipo?: "NEGOCIO" | "LOGISTICA";
   nombreNegocio: string;
   descripcion?: string | null;
+  areaIds?: string[];
+  /** @deprecated Usar areaIds. */
   areaId?: string | null;
   subareaIds?: string[];
   provincia?: string | null;
@@ -138,5 +142,9 @@ export interface DashboardFiscalDTO {
   nit: string | null;
 }
 
-export type NegocioConHorarios = Negocio & { horarios: HorarioNegocio[] };
+export type NegocioConHorarios = Negocio & {
+  horarios: HorarioNegocio[];
+  areas?: Array<{ areaId: string; area: { id: string; nombre: string; slug: string } }>;
+  subareas?: Array<{ subareaId: string }>;
+};
 export type SolicitudConUsuario = SolicitudAltaNegocio & { user: { id: string; email: string; nombre: string | null } };
