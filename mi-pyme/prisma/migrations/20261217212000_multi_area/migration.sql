@@ -7,8 +7,8 @@ CREATE TABLE "negocio_area" (
 );
 
 CREATE TABLE "solicitud_alta_negocio_area" (
-    "solicitudId" TEXT NOT NOT NULL,
-    "areaId" TEXT NOT NOT NULL,
+    "solicitudId" TEXT NOT NULL,
+    "areaId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "solicitud_alta_negocio_area_pkey" PRIMARY KEY ("solicitudId", "areaId")

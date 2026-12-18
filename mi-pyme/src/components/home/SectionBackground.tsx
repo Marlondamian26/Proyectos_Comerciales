@@ -26,6 +26,14 @@ export function SectionBackground({
   const validImages = (images || []).filter(
     (img) => img?.url && img.url.trim() !== ""
   );
+  const imageOccurrences = new Map<string, number>();
+  const imagesWithKeys = validImages.map((img) => {
+    const identity = img.publicId ?? img.url;
+    const occurrence = imageOccurrences.get(identity) ?? 0;
+    imageOccurrences.set(identity, occurrence + 1);
+    return { image: img, key: JSON.stringify([identity, occurrence]) };
+  });
+  const imageCount = validImages.length;
 
   const baseImageStyle = {
     filter: `blur(${blur}px)`,
@@ -34,21 +42,21 @@ export function SectionBackground({
   };
 
   const next = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % validImages.length);
-  }, [validImages.length]);
+    setCurrentIndex((prev) => (prev + 1) % imageCount);
+  }, [imageCount]);
 
   useEffect(() => {
-    if (validImages.length <= 1 || isPaused) return;
+    if (imageCount <= 1 || isPaused) return;
     const interval = setInterval(next, intervalMs);
     return () => clearInterval(interval);
-  }, [validImages.length, intervalMs, next, isPaused]);
+  }, [imageCount, intervalMs, next, isPaused]);
 
   const prefersReducedMotion =
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
 
-  if (validImages.length === 0) {
+  if (imageCount === 0) {
     return (
       <div className={`relative overflow-hidden ${className}`}>
         <div className="relative z-10">{children}</div>
@@ -56,7 +64,7 @@ export function SectionBackground({
     );
   }
 
-  if (prefersReducedMotion || validImages.length <= 1) {
+  if (prefersReducedMotion || imageCount <= 1) {
     const img = validImages[0];
     return (
       <div className={`relative overflow-hidden ${className}`}>
@@ -87,9 +95,9 @@ export function SectionBackground({
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="absolute inset-0 z-0">
-        {validImages.map((img, index) => (
+        {imagesWithKeys.map(({ image: img, key }, index) => (
           <div
-            key={img.publicId ?? img.url}
+            key={key}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
               index === currentIndex ? "opacity-100" : "opacity-0"
             }`}
