@@ -83,10 +83,16 @@ describe("role sidebar navigation", () => {
   it("marks only the selected admin tab as active", () => {
     routeState.search = "?tab=areas";
     const { getByRole } = render(<Sidebar userRol={Rol.ADMIN} />);
+    const areaLink = getByRole("link", { name: "Áreas" });
 
-    expect(getByRole("link", { name: "Áreas" })).toHaveAttribute(
-      "aria-current",
-      "page"
+    expect(areaLink).toHaveAttribute("aria-current", "page");
+    expect(areaLink.className).toContain("bg-sidebar-item-active");
+    expect(areaLink.className).toContain("text-sidebar-item-active-text");
+    expect(areaLink.className).toContain("font-semibold");
+    expect(areaLink.className).toContain("hover:bg-sidebar-item-active");
+    expect(areaLink.className).toContain("dark:hover:bg-sidebar-item-active");
+    expect(areaLink.querySelector('[aria-hidden="true"]')).toHaveClass(
+      "bg-sidebar-item-active-indicator"
     );
     expect(
       getByRole("link", { name: "Configuración" })

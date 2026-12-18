@@ -351,21 +351,28 @@ function NavItem({
       <Link
         href={item.href}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
-          "hover:bg-sidebar-item-hover hover:text-foreground dark:hover:bg-white/10 dark:hover:text-white",
+          "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           isActive
-            ? "bg-muted text-foreground"
-            : "text-muted-foreground",
+            ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
+            : "text-muted-foreground hover:bg-sidebar-item-hover hover:text-foreground dark:hover:bg-white/10 dark:hover:text-white",
           collapsed ? "justify-center px-2" : ""
         )}
         aria-current={isActive ? "page" : undefined}
         aria-label={collapsed ? item.label : undefined}
       >
+        {isActive && (
+          <span
+            className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r bg-sidebar-item-active-indicator"
+            aria-hidden="true"
+          />
+        )}
         <span
           className={cn(
-            "flex-shrink-0 text-sidebar-icon group-hover:text-foreground",
-            isActive && "text-sidebar-icon-active"
+            "flex-shrink-0",
+            isActive
+              ? "text-sidebar-item-active-indicator"
+              : "text-sidebar-icon group-hover:text-foreground"
           )}
           aria-hidden="true"
         >
