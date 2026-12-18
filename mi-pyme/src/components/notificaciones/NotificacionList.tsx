@@ -38,7 +38,7 @@ export function NotificacionList() {
   const [hasNext, setHasNext] = useState(false);
   const [hasPrev, setHasPrev] = useState(false);
   const [cargando, setCargando] = useState(true);
-  const [estadoFilter, setEstadoFilter] = useState<EstadoNotificacion | "TODOS">("TODOS");
+  const [estadoFilter, setEstadoFilter] = useState<EstadoNotificacion | "TODOS">("NO_LEIDA");
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -80,12 +80,17 @@ export function NotificacionList() {
   const marcarLeida = useCallback((id: string) => {
     fetch(`/api/notificaciones/${id}/leer`, { method: "PATCH" })
       .then(() => {
-        setNotificaciones((prev) =>
-          prev.map((n) => (n.id === id ? { ...n, estado: "LEIDA" as const, leidaEn: new Date() } : n))
-        );
+        setNotificaciones((prev) => {
+          if (estadoFilter === "NO_LEIDA") {
+            return prev.filter((n) => n.id !== id);
+          }
+          return prev.map((n) =>
+            n.id === id ? { ...n, estado: "LEIDA" as const, leidaEn: new Date() } : n
+          );
+        });
       })
       .catch(() => {});
-  }, []);
+  }, [estadoFilter]);
 
   const archivar = useCallback((id: string) => {
     fetch(`/api/notificaciones/${id}/archivar`, { method: "PATCH" })
@@ -106,12 +111,13 @@ export function NotificacionList() {
   const marcarTodasLeidas = useCallback(() => {
     fetch("/api/notificaciones?accion=leer-todas", { method: "POST" })
       .then(() => {
-        setNotificaciones((prev) =>
-          prev.map((n) => ({ ...n, estado: "LEIDA" as const, leidaEn: new Date() }))
-        );
+        setNotificaciones((prev) => {
+          if (estadoFilter === "NO_LEIDA") return [];
+          return prev.map((n) => ({ ...n, estado: "LEIDA" as const, leidaEn: new Date() }));
+        });
       })
       .catch(() => {});
-  }, []);
+  }, [estadoFilter]);
 
   const irAPagina = (nuevaPagina: number) => {
     setPage(nuevaPagina);

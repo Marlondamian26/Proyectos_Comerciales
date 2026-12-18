@@ -25,6 +25,7 @@ export default async function AdminUsuariosPage({
     estado?: string;
     desde?: string;
     hasta?: string;
+    q?: string;
   }>;
 }) {
   const session = await auth();
@@ -35,7 +36,8 @@ export default async function AdminUsuariosPage({
   const estado = estados.find((value) => value === params.estado) ?? "TODOS";
   const desde = params.desde || undefined;
   const hasta = params.hasta || undefined;
-  const users = await listarUsuariosAdminAction({ rol, estado, desde, hasta });
+  const q = params.q?.trim() || undefined;
+  const users = await listarUsuariosAdminAction({ rol, estado, desde, hasta, q });
 
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -57,6 +59,16 @@ export default async function AdminUsuariosPage({
         method="get"
         className="mb-6 flex flex-wrap items-end gap-4 rounded-lg border border-border bg-card p-4"
       >
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Buscar usuario
+          <input
+            type="search"
+            name="q"
+            defaultValue={params.q ?? ""}
+            placeholder="Nombre, apellido o usuario"
+            className="h-10 min-w-56 rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground"
+          />
+        </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
           Rol
           <select

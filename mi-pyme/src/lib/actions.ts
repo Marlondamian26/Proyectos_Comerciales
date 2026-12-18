@@ -1716,6 +1716,7 @@ export async function listarUsuariosAdminAction(filtros: {
   estado?: "ACTIVO" | "INACTIVO" | "ELIMINADO" | "TODOS";
   desde?: string;
   hasta?: string;
+  q?: string;
 } = {}) {
   await requireRole([Rol.ADMIN]);
   const where: Prisma.UserWhereInput = {};
@@ -1748,6 +1749,41 @@ export async function listarUsuariosAdminAction(filtros: {
       ...(desde ? { gte: desde } : {}),
       ...(hasta ? { lt: hasta } : {}),
     };
+  }
+  const query = filtros.q?.trim();
+  if (query) {
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const databaseUrl = process.env.DATABASE_URL ?? "";
+    const insensitive = databaseUrl.startsWith("postgres");
+    const searchableFields = (token: string) => ({
+      OR: [
+        {
+          name: {
+            contains: token,
+            ...(insensitive ? { mode: "insensitive" as const } : {}),
+          },
+        },
+        {
+          nombre: {
+            contains: token,
+            ...(insensitive ? { mode: "insensitive" as const } : {}),
+          },
+        },
+        {
+          username: {
+            contains: token,
+            ...(insensitive ? { mode: "insensitive" as const } : {}),
+          },
+        },
+        {
+          email: {
+            contains: token,
+            ...(insensitive ? { mode: "insensitive" as const } : {}),
+          },
+        },
+      ],
+    });
+    where.AND = tokens.map(searchableFields);
   }
   return prisma.user.findMany({
     where,

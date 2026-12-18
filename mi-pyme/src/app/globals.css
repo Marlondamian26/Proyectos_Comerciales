@@ -265,6 +265,7 @@
 }
 
 [data-theme="dark"] {
+  --color-sidebar-item-hover: #1E293B;
   color-scheme: dark;
 
   --color-primary: #1FA77A;
@@ -453,6 +454,7 @@
     --color-foreground: #E6EEF6;
     --color-muted-foreground: #A5BBCF;
     --color-muted: rgba(255, 255, 255, 0.08);
+    --color-sidebar-item-hover: #1E293B;
     --color-card: var(--color-surface);
     --color-card-foreground: #E6EEF6;
     --color-popover: var(--color-surface);

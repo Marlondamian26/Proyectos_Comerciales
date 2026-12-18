@@ -6,7 +6,6 @@ import {
   reporteVentasGlobal,
 } from "@/lib/actions";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { EmptyStatePreset } from "@/components/ui/EmptyState";
 import { PageBackButton } from "@/components/ui/PageBackButton";
 import {
@@ -16,8 +15,9 @@ import {
   TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
-  MoreVertical,
 } from "lucide-react";
+import { SectionActionsMenu } from "@/components/ui/SectionActionsMenu";
+import { HashScroll } from "@/components/ui/HashScroll";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +37,7 @@ export default async function Page() {
 
   return (
     <main className="min-h-screen app-background">
+      <HashScroll />
       <div className="app-blob app-blob--primary top-20 right-20 w-80 h-80" />
       <div className="app-blob app-blob--secondary bottom-10 left-10 w-96 h-96" />
       <section className="border-b border-border bg-background">
@@ -121,7 +122,7 @@ export default async function Page() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
+          <Card id="gestion-areas">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary">
@@ -134,9 +135,14 @@ export default async function Page() {
                   </p>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
+              <SectionActionsMenu
+                label="Áreas"
+                items={[
+                  { label: "Añadir área", href: "/admin?tab=areas#gestion-areas" },
+                  { label: "Editar área", href: "/admin?tab=areas#gestion-areas" },
+                  { label: "Eliminar área", href: "/admin?tab=areas#gestion-areas", danger: true },
+                ]}
+              />
             </div>
             {areas.length === 0 ? (
               <EmptyStatePreset preset="areas" />
@@ -171,7 +177,7 @@ export default async function Page() {
             )}
           </Card>
 
-          <Card>
+          <Card id="usuarios-recientes">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-secondary/10 text-secondary">
@@ -184,9 +190,14 @@ export default async function Page() {
                   </p>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
+              <SectionActionsMenu
+                label="Usuarios Recientes"
+                items={[
+                  { label: "Añadir usuario", href: "/admin/usuarios/nuevo" },
+                  { label: "Gestionar usuarios", href: "/admin/usuarios" },
+                  { label: "Ver usuarios", href: "/admin/usuarios" },
+                ]}
+              />
             </div>
             {usuarios.length === 0 ? (
               <EmptyStatePreset preset="users" />
@@ -216,7 +227,7 @@ export default async function Page() {
           </Card>
         </div>
 
-        <Card>
+        <Card id="reporte-ventas">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-accent/10 text-accent">
@@ -229,9 +240,13 @@ export default async function Page() {
                 </p>
               </div>
             </div>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
+            <SectionActionsMenu
+              label="Reporte Global de Ventas"
+              items={[
+                { label: "Ver reporte completo", href: "/admin/reportes/fiscal" },
+                { label: "Actualizar datos", href: "/admin?tab=areas#reporte-ventas" },
+              ]}
+            />
           </div>
           {ventas.length === 0 ? (
             <EmptyStatePreset preset="search" />

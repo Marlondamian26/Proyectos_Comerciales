@@ -101,6 +101,7 @@ export async function GET(request: Request) {
         estado,
         desde: params.get("desde") ?? undefined,
         hasta: params.get("hasta") ?? undefined,
+        q: params.get("q") ?? undefined,
       })
     );
   } catch (error: unknown) {

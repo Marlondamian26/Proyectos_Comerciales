@@ -8,6 +8,7 @@ import { CARD_TYPOGRAPHY } from "./CardTypography";
 import { ImageWithFallback } from "./ImageWithFallback";
 
 export interface CardProps {
+  id?: string;
   title?: string;
   description?: string;
   icon?: React.ReactNode;
@@ -44,6 +45,7 @@ const shadowClasses = {
 };
 
 export function Card({
+  id,
   title,
   description,
   icon,
@@ -73,6 +75,7 @@ export function Card({
 
   return (
     <Wrapper
+      id={id}
       className={cn(
         "flex flex-col transition-all duration-200 rounded-none sm:rounded-xl border-0 sm:border",
         variantClasses[variant],

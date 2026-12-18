@@ -100,7 +100,7 @@ export const sidebarItems: SidebarItem[] = [
   },
   {
     label: "Áreas",
-    href: "/admin?tab=areas",
+    href: "/admin?tab=areas#gestion-areas",
     icon: <BuildingIcon className="h-5 w-5" />,
     allowedRoles: [Rol.ADMIN],
   },
@@ -210,7 +210,9 @@ export function Sidebar({
     );
 
   const isItemActive = (item: SidebarItem) => {
-    const [href, query] = item.href.split("?");
+    const [hrefWithHash, queryWithHash] = item.href.split("?");
+    const href = hrefWithHash;
+    const query = queryWithHash?.split("#")[0];
     const hasQuery = Boolean(query);
     const pathMatches =
       pathname === href ||
@@ -237,7 +239,7 @@ export function Sidebar({
         type="button"
         onClick={() => setMobileOpen((open) => !open)}
         className={cn(
-          "fixed top-12 left-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-lg bg-background/80 text-foreground shadow-sm backdrop-blur-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          "fixed top-12 left-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-lg bg-background/80 text-foreground shadow-sm backdrop-blur-md hover:bg-sidebar-item-hover hover:text-white dark:hover:bg-white/10 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         )}
         aria-label={mobileOpen ? "Cerrar menú del panel" : "Abrir menú del panel"}
         aria-expanded={mobileOpen}
@@ -350,7 +352,8 @@ function NavItem({
         href={item.href}
         className={cn(
           "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
-          "hover:bg-sidebar-item-hover hover:text-foreground",
+          "hover:bg-sidebar-item-hover hover:text-foreground dark:hover:bg-white/10 dark:hover:text-white",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           isActive
             ? "bg-muted text-foreground"
             : "text-muted-foreground",
