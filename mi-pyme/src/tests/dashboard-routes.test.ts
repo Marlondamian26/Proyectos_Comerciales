@@ -11,11 +11,12 @@ describe("isDashboardNavigationRoute", () => {
     "/facturas/123",
     "/perfil",
     "/notificaciones",
+    "/catalogo",
   ])("recognizes %s as a dashboard view", (pathname) => {
     expect(isDashboardNavigationRoute(pathname)).toBe(true);
   });
 
-  it.each(["/", "/catalogo", "/servicios", "/administracion"])(
+  it.each(["/", "/servicios", "/administracion"])(
     "does not recognize %s as a dashboard view",
     (pathname) => {
       expect(isDashboardNavigationRoute(pathname)).toBe(false);

@@ -244,7 +244,7 @@ export function Sidebar({
         className={cn(
           "fixed top-12 left-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-lg bg-background/80 text-foreground shadow-sm backdrop-blur-md dark:bg-sidebar hover:bg-sidebar-item-hover hover:text-white dark:hover:bg-white/10 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         )}
-        aria-label={mobileOpen ? "Cerrar menú del panel" : "Abrir menú del panel"}
+        aria-label="Abrir menú del panel"
         aria-expanded={mobileOpen}
         aria-controls="dashboard-sidebar-mobile"
       >
@@ -302,6 +302,11 @@ export function Sidebar({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
+          <aside
+            role="complementary"
+            aria-label="Menú móvil del panel"
+            className="fixed inset-y-0 left-0 z-50 lg:hidden"
+          >
           <aside id="dashboard-sidebar-mobile" ref={mobileDrawerRef} role="dialog" aria-modal="true" tabIndex={-1} className="
             fixed inset-y-0 left-0 z-50 w-72
             bg-sidebar border-r border-sidebar-border/50 shadow-xl overflow-y-auto
@@ -314,7 +319,8 @@ export function Sidebar({
               <button
                 onClick={() => setMobileOpen(false)}
                 className="h-11 w-11 inline-flex items-center justify-center rounded-lg hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Cerrar menú"
+                aria-label="Cerrar menú del panel"
+                aria-expanded="true"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -333,6 +339,7 @@ export function Sidebar({
                 })}
               </ul>
             </nav>
+          </aside>
           </aside>
         </>
       )}

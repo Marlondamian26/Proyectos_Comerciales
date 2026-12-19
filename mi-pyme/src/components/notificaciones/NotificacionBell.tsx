@@ -92,7 +92,8 @@ export function NotificacionBell() {
 
   const marcarLeida = useCallback(async (id: string) => {
     try {
-      await fetch(`/api/notificaciones/${id}/leer`, { method: "PATCH" });
+      const res = await fetch(`/api/notificaciones/${id}/leer`, { method: "PATCH" });
+      if (!res.ok) throw new Error("No se pudo marcar como leída");
       setRecientes((prev) => prev.filter((n) => n.id !== id));
       setNoLeidas((prev) => Math.max(0, prev - 1));
     } catch {

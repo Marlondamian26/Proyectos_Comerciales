@@ -124,7 +124,7 @@ describe("role sidebar navigation", () => {
       name: "Menú móvil del panel",
     });
     expect(regularMobileDrawer.className).toContain("bg-sidebar");
-    expect(regularSidebar.getByRole("button", { name: "Cerrar menú" })).toHaveFocus();
+    expect(regularSidebar.getByRole("button", { name: "Cerrar menú del panel" })).toHaveFocus();
     regularSidebar.unmount();
 
     const negocioSidebar = render(<NegocioSidebar mobileOpen />);
@@ -169,7 +169,7 @@ describe("role sidebar navigation", () => {
     fireEvent.click(trigger);
 
     const drawer = view.getByRole("dialog", { name: "Menú móvil del panel" });
-    const closeButton = view.getByRole("button", { name: "Cerrar menú" });
+    const closeButton = view.getByRole("button", { name: "Cerrar menú del panel" });
     const links = view.getAllByRole("link", { name: /.+/ }).filter((link) =>
       drawer.contains(link)
     );

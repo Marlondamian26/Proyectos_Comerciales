@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Menús de acciones: apertura controlada, cierre con Escape/click exterior, navegación por teclado
+  y atributos ARIA completos en las tarjetas administrativas.
+- Áreas: añadir, editar y desactivar áreas ahora ejecutan operaciones reales protegidas por rol
+  de administrador mediante `/api/areas`.
+- Notificaciones: “Ver detalle” marca primero la notificación como leída y elimina el elemento
+  local antes de navegar; la API devuelve un error visible si el cambio no puede completarse.
+
 - **Favicon y logo móvil**: el activo tipado como logotipo interior fue normalizado a
   `Logotipo-pin-interior.png`; se configuró como favicon mediante `metadata.icons` y se
   eliminó el `favicon.ico` heredado de `src/app/`.

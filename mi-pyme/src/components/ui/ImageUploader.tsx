@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { CldUploadWidget } from "next-cloudinary";
 
 interface ImageUploaderProps {
   id?: string;
@@ -155,31 +156,69 @@ export function ImageUploader({
           </button>
         </div>
       ) : (
-        <div>
-          <input
-            type="file"
-            ref={setFileInputRef}
-            accept={accept}
-            onChange={handleFileSelect}
-            disabled={uploading || disabled}
-            className="sr-only"
-            aria-label="Seleccionar archivo"
-          />
-          <Button
-            type="button"
-            onClick={() => fileInputRef?.click()}
-            disabled={uploading || disabled}
-            loading={uploading}
-            className={buttonClass}
-          >
-            {uploading ? "Subiendo..." : "Subir imagen"}
-          </Button>
-          {label && (
-            <p className="text-xs text-muted-foreground text-center">
-              {label}
-            </p>
+        <CldUploadWidget
+          uploadPreset={uploadPreset}
+          signatureEndpoint="/api/upload/sign"
+          options={{
+            folder,
+            sources: ["local", "camera", "url"],
+            multiple: false,
+            maxFileSize: maxSizeMB * 1024 * 1024,
+            clientAllowedFormats: allowedFormats,
+          }}
+          onOpen={() => setError(null)}
+          onError={(uploadError) => {
+            const message =
+              typeof uploadError === "object" &&
+              uploadError !== null &&
+              "statusText" in uploadError
+                ? String(uploadError.statusText)
+                : "No se pudo subir la imagen";
+            setError(message);
+          }}
+          onSuccess={(result) => {
+            const info =
+              typeof result.info === "object" && result.info
+                ? result.info
+                : null;
+            const url =
+              info && "secure_url" in info
+                ? String(info.secure_url)
+                : "";
+            const publicId =
+              info && "public_id" in info
+                ? String(info.public_id)
+                : undefined;
+            if (!url) {
+              setError("Cloudinary no devolvió una URL válida");
+              return;
+            }
+            onChange(url, publicId);
+          }}
+        >
+          {({ open }) => (
+            <div>
+              <input
+                type="file"
+                ref={setFileInputRef}
+                accept={accept}
+                onChange={handleFileSelect}
+                disabled={uploading || disabled}
+                className="sr-only"
+                aria-label="Seleccionar archivo"
+              />
+              <Button
+                type="button"
+                onClick={() => open()}
+                disabled={uploading || disabled}
+                loading={uploading}
+                className={buttonClass}
+              >
+                {uploading ? "Subiendo..." : "Subir imagen"}
+              </Button>
+            </div>
           )}
-        </div>
+        </CldUploadWidget>
       )}
 
       {error && (

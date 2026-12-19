@@ -1983,6 +1983,7 @@ export async function togglePermiteEnvio(negocioId: string) {
 
 export async function crearArea(nombre: string, slug: string) {
   await requireRole([Rol.ADMIN]);
+  await getCache().del(cacheKeys.catalogo.areas());
 
   const existing = await prisma.area.findUnique({
     where: { slug },

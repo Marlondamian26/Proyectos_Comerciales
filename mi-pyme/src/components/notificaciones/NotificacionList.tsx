@@ -78,8 +78,9 @@ export function NotificacionList() {
   }, [page, limit, estadoFilter, reloadKey]);
 
   const marcarLeida = useCallback((id: string) => {
-    fetch(`/api/notificaciones/${id}/leer`, { method: "PATCH" })
-      .then(() => {
+    void fetch(`/api/notificaciones/${id}/leer`, { method: "PATCH" })
+      .then((res) => {
+        if (!res.ok) throw new Error("No se pudo marcar como leída");
         setNotificaciones((prev) => {
           if (estadoFilter === "NO_LEIDA") {
             return prev.filter((n) => n.id !== id);

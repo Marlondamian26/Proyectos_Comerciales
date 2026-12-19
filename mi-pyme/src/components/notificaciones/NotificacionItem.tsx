@@ -9,6 +9,7 @@ import {
   Archive,
   Trash2,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { Notificacion } from "@/generated/prisma/client";
 
 interface NotificacionItemProps {
@@ -41,6 +42,7 @@ export function NotificacionItem({
   onArchivar,
   onEliminar,
 }: NotificacionItemProps) {
+  const router = useRouter();
   const esNueva = notificacion.estado === "NO_LEIDA";
   const baseClases = "flex items-start gap-3 p-3 hover:bg-muted/50 rounded-lg transition-colors";
 
@@ -115,7 +117,13 @@ export function NotificacionItem({
             <Link
               href={notificacion.enlace}
               className="text-xs text-primary hover:underline"
-              onClick={esNueva && onMarcarLeida ? () => onMarcarLeida(notificacion.id) : undefined}
+              onClick={async (event) => {
+                if (!esNueva || !onMarcarLeida) return;
+                event.preventDefault();
+                await Promise.resolve(onMarcarLeida(notificacion.id));
+                router.push(notificacion.enlace!);
+                router.refresh();
+              }}
             >
               Ver detalle
             </Link>

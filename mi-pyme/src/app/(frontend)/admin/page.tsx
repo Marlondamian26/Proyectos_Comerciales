@@ -17,6 +17,7 @@ import {
   ArrowDownRight,
 } from "lucide-react";
 import { SectionActionsMenu } from "@/components/ui/SectionActionsMenu";
+import { AreaActionsMenu } from "@/components/admin/AreaActionsMenu";
 import { HashScroll } from "@/components/ui/HashScroll";
 
 export const dynamic = "force-dynamic";
@@ -135,14 +136,7 @@ export default async function Page() {
                   </p>
                 </div>
               </div>
-              <SectionActionsMenu
-                label="Áreas"
-                items={[
-                  { label: "Añadir área", href: "/admin?tab=areas#gestion-areas" },
-                  { label: "Editar área", href: "/admin?tab=areas#gestion-areas" },
-                  { label: "Eliminar área", href: "/admin?tab=areas#gestion-areas", danger: true },
-                ]}
-              />
+              <AreaActionsMenu areas={areas} />
             </div>
             {areas.length === 0 ? (
               <EmptyStatePreset preset="areas" />
