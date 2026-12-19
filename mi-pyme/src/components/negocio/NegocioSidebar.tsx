@@ -78,12 +78,15 @@ export function NegocioSidebar({
     }
   });
   const mobileOpen = propMobileOpen ?? internalMobileOpen;
-  const setMobileOpen = (open: boolean) => {
-    setInternalMobileOpen(open);
-    propOnMobileOpenChange?.(open);
-  };
+  const setMobileOpen = useCallback(
+    (open: boolean) => {
+      setInternalMobileOpen(open);
+      propOnMobileOpenChange?.(open);
+    },
+    [propOnMobileOpenChange]
+  );
 
-  const handleClose = useCallback(() => setMobileOpen(false), [propOnMobileOpenChange]);
+  const handleClose = useCallback(() => setMobileOpen(false), [setMobileOpen]);
   useCloseOnRouteChange(handleClose);
 
   useEffect(() => {
@@ -128,21 +131,41 @@ export function NegocioSidebar({
 
         <nav className="flex-1 overflow-y-auto py-4 space-y-1" aria-label="Menú de negocio">
           {negocioSidebarItems.map((item) => {
-            const isActive = pathname === item.href;
+            const itemPath = item.href.split("#")[0];
+            const isActive =
+              pathname === itemPath ||
+              (itemPath !== "/negocio" && pathname.startsWith(`${itemPath}/`));
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
-                  "hover:bg-muted hover:text-foreground",
+                  "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
+                  "hover:bg-sidebar-item-hover hover:text-foreground",
+                  "dark:hover:bg-sidebar-item-hover dark:hover:text-white",
                   collapsed ? "justify-center px-2" : "",
-                  isActive ? "bg-muted text-foreground" : "text-muted-foreground"
+                  isActive
+                    ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
+                    : "font-medium text-muted-foreground"
                 )}
                 aria-current={isActive ? "page" : undefined}
                 onClick={handleItemClick}
               >
-                <span className="flex-shrink-0" aria-hidden="true">
+                {isActive && (
+                  <span
+                    className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r bg-sidebar-item-active-indicator"
+                    aria-hidden="true"
+                  />
+                )}
+                <span
+                  className={cn(
+                    "flex-shrink-0",
+                    isActive
+                      ? "text-sidebar-item-active-indicator"
+                      : "text-sidebar-icon"
+                  )}
+                  aria-hidden="true"
+                >
                   {item.icon}
                 </span>
                 {!collapsed && <span className="truncate">{item.label}</span>}
@@ -178,15 +201,21 @@ export function NegocioSidebar({
             </div>
             <nav className="flex-1 overflow-y-auto py-4 space-y-1" aria-label="Menú de negocio">
               {negocioSidebarItems.map((item) => {
-                const isActive = pathname === item.href;
+                const itemPath = item.href.split("#")[0];
+                const isActive =
+                  pathname === itemPath ||
+                  (itemPath !== "/negocio" && pathname.startsWith(`${itemPath}/`));
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors duration-150 block",
-                      "hover:bg-muted hover:text-foreground",
-                      isActive ? "bg-muted text-foreground" : "text-muted-foreground"
+                      "relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition-colors duration-150",
+                      "hover:bg-sidebar-item-hover hover:text-foreground",
+                      "dark:hover:bg-sidebar-item-hover dark:hover:text-white",
+                      isActive
+                        ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
+                        : "font-medium text-muted-foreground"
                     )}
                     aria-current={isActive ? "page" : undefined}
                     onClick={handleItemClick}

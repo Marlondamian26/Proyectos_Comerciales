@@ -129,4 +129,16 @@ describe("role sidebar navigation", () => {
       negocioSidebar.container.querySelector("#negocio-sidebar-mobile")?.className
     ).toContain("bg-sidebar/55");
   });
+
+  it("uses the active sidebar tokens in the negocio sidebar", () => {
+    routeState.pathname = "/negocio/pedidos";
+    const view = render(<NegocioSidebar mobileOpen />);
+    const activeLink = view.getAllByRole("link", { name: "Pedidos" })[0];
+
+    expect(activeLink).toHaveAttribute("aria-current", "page");
+    expect(activeLink.className).toContain("bg-sidebar-item-active");
+    expect(activeLink.className).toContain("text-sidebar-item-active-text");
+    expect(activeLink.className).toContain("font-semibold");
+    expect(activeLink.className).toContain("hover:bg-sidebar-item-active");
+  });
 });
