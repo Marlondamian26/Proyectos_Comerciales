@@ -50,7 +50,7 @@ export interface PagoDTO {
   facturaId: string | null;
   metodo: MetodoPago;
   estado: EstadoPago;
-  monto: number;
+  monto: number | string;
   moneda: string;
   referencia: string | null;
   comprobanteUrl: string | null;

@@ -5,6 +5,7 @@ import { EstadoPagoBadge } from "./EstadoPagoBadge";
 import { Badge } from "@/components/ui/Badge";
 import Image from "next/image";
 import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
+import { formatoMonto } from "@/shared/utils/formato-monto";
 
 export interface ReciboPagoProps {
   pago: PagoConRelacionesDTO;
@@ -48,7 +49,7 @@ export function ReciboPago({ pago, className }: ReciboPagoProps) {
         <div>
           <span className="text-muted-foreground">Monto</span>
           <p className="font-semibold text-foreground">
-            {pago.monto.toFixed(2)} {pago.moneda}
+            {formatoMonto(pago.monto)} {pago.moneda}
           </p>
         </div>
         <div>

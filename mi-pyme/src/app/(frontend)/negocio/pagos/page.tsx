@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { CreditCard, RefreshCw, XCircle, Loader2 } from "lucide-react";
 import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
 import { DatosPagoManager } from "@/components/pagos/DatosPagoManager";
+import { formatoMonto } from "@/shared/utils/formato-monto";
 
 const METODO_LABELS: Record<string, string> = {
   EFECTIVO_CONTRA_ENTREGA: "Efectivo contra entrega",
@@ -44,7 +45,7 @@ const columns: Column<PagoConRelacionesDTO>[] = [
   {
     key: "monto",
     header: "Monto",
-    accessor: (p) => `${p.monto.toFixed(2)} ${p.moneda}`,
+    accessor: (p) => `${formatoMonto(p.monto)} ${p.moneda}`,
   },
   {
     key: "estado",

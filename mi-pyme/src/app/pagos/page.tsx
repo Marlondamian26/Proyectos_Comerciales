@@ -10,6 +10,7 @@ import { PageBackButton } from "@/components/ui/PageBackButton";
 import { EstadoPagoBadge } from "@/components/pagos/EstadoPagoBadge";
 import { Eye, CreditCard } from "lucide-react";
 import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
+import { formatoMonto } from "@/shared/utils/formato-monto";
 
 const METODO_LABELS: Record<string, string> = {
   EFECTIVO_CONTRA_ENTREGA: "Efectivo contra entrega",
@@ -35,7 +36,7 @@ const columns: Column<PagoConRelacionesDTO>[] = [
   {
     key: "monto",
     header: "Monto",
-    accessor: (p) => `${p.monto.toFixed(2)} ${p.moneda}`,
+    accessor: (p) => `${formatoMonto(p.monto)} ${p.moneda}`,
   },
   {
     key: "estado",

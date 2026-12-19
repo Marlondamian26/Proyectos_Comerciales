@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { CreditCard, QrCode } from "lucide-react";
+import { formatoMonto } from "@/shared/utils/formato-monto";
 
 type DatoPago = {
   id: string;
@@ -24,7 +25,7 @@ export function DatosPagoCliente({
 }: {
   negocioId: string;
   negocioNombre: string;
-  monto: number;
+  monto: number | string;
   moneda: string;
 }) {
   const [datos, setDatos] = useState<DatoPago[]>([]);
@@ -43,7 +44,7 @@ export function DatosPagoCliente({
     <Card className="p-6">
       <h2 className="text-lg font-semibold mb-1">Datos de pago de {negocioNombre}</h2>
       <p className="text-sm text-muted-foreground mb-4">
-        Transfiere {monto.toFixed(2)} {moneda} a uno de estos metodos.
+        Transfiere {formatoMonto(monto)} {moneda} a uno de estos metodos.
       </p>
       {cargando ? (
         <p className="text-sm text-muted-foreground">Cargando metodos de pago...</p>
