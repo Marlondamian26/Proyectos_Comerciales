@@ -110,6 +110,9 @@ describe("role sidebar navigation", () => {
   it("uses translucent surfaces for both role-specific sidebars", () => {
     const regularSidebar = render(<Sidebar userRol={Rol.CLIENTE} />);
     expect(
+      regularSidebar.getByRole("button", { name: "Abrir menú del panel" }).className
+    ).toContain("dark:bg-sidebar");
+    expect(
       regularSidebar.getByRole("complementary", {
         name: "Navegación principal",
       }).className
