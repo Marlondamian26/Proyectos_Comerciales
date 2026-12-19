@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { CreditCard, RefreshCw, XCircle, Loader2 } from "lucide-react";
 import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
+import { DatosPagoManager } from "@/components/pagos/DatosPagoManager";
 
 const METODO_LABELS: Record<string, string> = {
   EFECTIVO_CONTRA_ENTREGA: "Efectivo contra entrega",
@@ -197,6 +198,10 @@ export default function NegocioPagosPage() {
       <main className="max-w-6xl mx-auto py-12 px-6">
         <PageBackButton />
         <h1 className="text-3xl font-bold mb-6">Pagos de mi negocio</h1>
+
+        <div className="mb-6">
+          <DatosPagoManager endpoint="/api/negocio/datos-pago" titulo="Metodos de pago de mi negocio" />
+        </div>
         <LoadingTable />
       </main>
     );

@@ -6,6 +6,7 @@ import {
   crearPagoAction,
 } from "@/lib/actions";
 import { BusinessError } from "@/shared/types";
+import prisma from "@/lib/db/prisma";
 
 function handleError(err: unknown) {
   if (err instanceof BusinessError) {
@@ -21,7 +22,7 @@ function handleError(err: unknown) {
 
 export async function GET(request: Request) {
   try {
-    await requireRole([Rol.CLIENTE, Rol.ADMIN]);
+    const session = await requireRole([Rol.CLIENTE, Rol.ADMIN]);
     const url = new URL(request.url);
     const pedidoId = url.searchParams.get("pedidoId");
 
@@ -45,6 +46,33 @@ export async function GET(request: Request) {
     const idTransferencia = url.searchParams.get("idTransferencia") ?? undefined;
     const page = url.searchParams.get("page") ? Number(url.searchParams.get("page")) : undefined;
     const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : undefined;
+
+    if (session.rol === Rol.ADMIN) {
+      const pageNumber = page ?? 1;
+      const limitNumber = limit ?? 50;
+      const skip = (pageNumber - 1) * limitNumber;
+      const [pagos, total] = await Promise.all([
+        prisma.pago.findMany({
+          include: {
+            pedido: {
+              include: {
+                negocio: { select: { id: true, nombre: true, direccion: true } },
+                usuario: { select: { id: true, email: true, nombre: true } },
+              },
+            },
+            factura: { select: { id: true, numero: true } },
+          },
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: limitNumber,
+        }),
+        prisma.pago.count(),
+      ]);
+      return NextResponse.json({
+        data: pagos,
+        pagination: { page: pageNumber, limit: limitNumber, total, totalPages: Math.ceil(total / limitNumber) },
+      });
+    }
 
     const result = await listPagosDeUsuarioAction({ estado, metodo, entidadPago, idTransferencia, page, limit });
 

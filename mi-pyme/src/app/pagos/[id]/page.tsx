@@ -9,7 +9,7 @@ interface Props {
 
 export default async function PagoDetallePage({ params }: Props) {
   const session = await auth();
-  const rolActual = (session?.user?.rol ?? Rol.CLIENTE) as "CLIENTE" | "NEGOCIO" | "ADMIN";
+  const rolActual = (session?.user?.rol ?? Rol.CLIENTE) as "CLIENTE" | "NEGOCIO" | "LOGISTICA" | "ADMIN";
   const { id } = await params;
 
   const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL ?? ""}/api/pagos/${id}`, {

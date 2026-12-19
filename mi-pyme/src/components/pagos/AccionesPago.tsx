@@ -8,7 +8,7 @@ import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
 
 export interface AccionesPagoProps {
   pago: PagoConRelacionesDTO;
-  rolActual: "CLIENTE" | "NEGOCIO" | "ADMIN";
+  rolActual: "CLIENTE" | "NEGOCIO" | "LOGISTICA" | "ADMIN";
   className?: string;
   onAction?: () => void;
 }
@@ -213,7 +213,7 @@ function AccionButton({
   );
 }
 
-function getAcciones(pago: PagoConRelacionesDTO, rol: "CLIENTE" | "NEGOCIO" | "ADMIN"): AccionDef[] {
+function getAcciones(pago: PagoConRelacionesDTO, rol: "CLIENTE" | "NEGOCIO" | "LOGISTICA" | "ADMIN"): AccionDef[] {
   const accs: AccionDef[] = [];
 
   if (pago.estado === "PENDIENTE" || pago.estado === "EN_PROCESO") {
@@ -228,7 +228,7 @@ function getAcciones(pago: PagoConRelacionesDTO, rol: "CLIENTE" | "NEGOCIO" | "A
     }
   }
 
-  if ((pago.estado === "PENDIENTE" || pago.estado === "EN_PROCESO") && (rol === "NEGOCIO" || rol === "ADMIN")) {
+  if ((pago.estado === "PENDIENTE" || pago.estado === "EN_PROCESO") && (rol === "NEGOCIO" || rol === "LOGISTICA" || rol === "ADMIN")) {
     if (pago.metodo === "EFECTIVO_CONTRA_ENTREGA" && pago.codigoEntregaHash) {
       accs.push({
         key: "confirmar_con_codigo",

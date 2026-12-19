@@ -94,6 +94,7 @@ export class PagoService extends Service {
           include: {
             negocio: { select: { id: true, nombre: true, direccion: true } },
             usuario: { select: { id: true, email: true, nombre: true } },
+            opcionLogistica: { select: { proveedorId: true } },
           },
         },
         factura: { select: { id: true, numero: true } },
@@ -126,6 +127,29 @@ export class PagoService extends Service {
     // NEGOCIO: validar que el negocio del pedido le pertenezca
     if (rolActual === Rol.NEGOCIO) {
       await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
+      return pago as PagoConRelations;
+    }
+
+    if (rolActual === Rol.LOGISTICA) {
+      const proveedorId = pago.pedido.opcionLogistica?.proveedorId;
+      if (!proveedorId) {
+        throw new BusinessError(
+          "Este pago no pertenece a un servicio logistico",
+          CODIGO_NO_AUTORIZADO,
+          403
+        );
+      }
+      const proveedor = await prisma.proveedorLogistico.findFirst({
+        where: { id: proveedorId, usuarioId: userId },
+        select: { id: true },
+      });
+      if (!proveedor) {
+        throw new BusinessError(
+          "No tienes permiso para acceder a este pago logistico",
+          CODIGO_NO_AUTORIZADO,
+          403
+        );
+      }
       return pago as PagoConRelations;
     }
 
@@ -397,6 +421,7 @@ export class PagoService extends Service {
           include: {
             negocio: { select: { id: true } },
             usuario: { select: { id: true } },
+            opcionLogistica: { select: { proveedorId: true } },
           },
         },
       },
@@ -476,6 +501,7 @@ export class PagoService extends Service {
           include: {
             negocio: { select: { id: true, nombre: true } },
             usuario: { select: { id: true } },
+            opcionLogistica: { select: { proveedorId: true } },
           },
         },
       },
@@ -486,14 +512,27 @@ export class PagoService extends Service {
     }
 
     if (rolActual !== Rol.ADMIN) {
-      if (rolActual !== Rol.NEGOCIO) {
+      if (rolActual === Rol.LOGISTICA) {
+        const proveedorId = pago.pedido.opcionLogistica?.proveedorId;
+        if (!proveedorId) {
+          throw new BusinessError("Este pago no pertenece a logística", CODIGO_NO_AUTORIZADO, 403);
+        }
+        const proveedor = await prisma.proveedorLogistico.findFirst({
+          where: { id: proveedorId, usuarioId: userId },
+          select: { id: true },
+        });
+        if (!proveedor) {
+          throw new BusinessError("No tienes permiso sobre este pago logistico", CODIGO_NO_AUTORIZADO, 403);
+        }
+      } else if (rolActual !== Rol.NEGOCIO) {
         throw new BusinessError(
           "No tienes permiso para confirmar este pago",
           CODIGO_NO_AUTORIZADO,
           403
         );
+      } else {
+        await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
       }
-      await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
     }
 
     if (pago.estado !== "PENDIENTE" && pago.estado !== "EN_PROCESO") {
@@ -554,6 +593,7 @@ export class PagoService extends Service {
           include: {
             negocio: { select: { id: true } },
             usuario: { select: { id: true } },
+            opcionLogistica: { select: { proveedorId: true } },
           },
         },
       },
@@ -564,14 +604,27 @@ export class PagoService extends Service {
     }
 
     if (rolActual !== Rol.ADMIN) {
-      if (rolActual !== Rol.NEGOCIO) {
+      if (rolActual === Rol.LOGISTICA) {
+        const proveedorId = pago.pedido.opcionLogistica?.proveedorId;
+        if (!proveedorId) {
+          throw new BusinessError("Este pago no pertenece a logística", CODIGO_NO_AUTORIZADO, 403);
+        }
+        const proveedor = await prisma.proveedorLogistico.findFirst({
+          where: { id: proveedorId, usuarioId: userId },
+          select: { id: true },
+        });
+        if (!proveedor) {
+          throw new BusinessError("No tienes permiso sobre este pago logistico", CODIGO_NO_AUTORIZADO, 403);
+        }
+      } else if (rolActual !== Rol.NEGOCIO) {
         throw new BusinessError(
           "No tienes permiso para rechazar este pago",
           CODIGO_NO_AUTORIZADO,
           403
         );
+      } else {
+        await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
       }
-      await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
     }
 
     if (pago.estado === "COMPLETADO" || pago.estado === "REEMBOLSADO") {
@@ -695,6 +748,7 @@ export class PagoService extends Service {
           include: {
             negocio: { select: { id: true } },
             usuario: { select: { id: true } },
+            opcionLogistica: { select: { proveedorId: true } },
           },
         },
       },
@@ -704,9 +758,28 @@ export class PagoService extends Service {
       throw new BusinessError("Pago no encontrado", CODIGO_NO_ENCONTRADO, 404);
     }
 
-    // Dueño del pedido o ADMIN
+    // Dueño del pedido, dueño del negocio/logística o ADMIN
     if (rolActual !== Rol.ADMIN) {
-      if (pago.pedido.usuarioId !== userId) {
+      if (rolActual === Rol.CLIENTE && pago.pedido.usuarioId === userId) {
+        // El cliente puede cancelar su pago pendiente.
+      } else if (rolActual === Rol.NEGOCIO) {
+        await assertPertenencia(userId, pago.pedido.negocioId, rolActual);
+      } else if (rolActual === Rol.LOGISTICA) {
+        const proveedorId = pago.pedido.opcionLogistica?.proveedorId;
+        const proveedor = proveedorId
+          ? await prisma.proveedorLogistico.findFirst({
+              where: { id: proveedorId, usuarioId: userId },
+              select: { id: true },
+            })
+          : null;
+        if (!proveedor) {
+          throw new BusinessError(
+            "No tienes permiso para cancelar este pago logistico",
+            CODIGO_NO_AUTORIZADO,
+            403
+          );
+        }
+      } else {
         throw new BusinessError(
           "No tienes permiso para cancelar este pago",
           CODIGO_NO_AUTORIZADO,

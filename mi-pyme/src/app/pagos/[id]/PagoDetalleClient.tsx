@@ -9,15 +9,16 @@ import { AccionesPago } from "@/components/pagos/AccionesPago";
 import { Card } from "@/components/ui/Card";
 import { LoadingOverlay } from "@/components/ui/Loading";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ChevronLeft, CreditCard, QrCode } from "lucide-react";
+import { ChevronLeft, CreditCard } from "lucide-react";
 import { CodigoEntregaCard } from "@/components/pagos/CodigoEntregaCard";
 import { useToast } from "@/components/ui/Toast";
 import type { PagoConRelacionesDTO } from "@/shared/pagos.types";
+import { DatosPagoCliente } from "@/components/pagos/DatosPagoCliente";
 
 interface Props {
   pago: PagoConRelacionesDTO | null;
   error: string | null;
-  rolActual: "CLIENTE" | "NEGOCIO" | "ADMIN";
+  rolActual: "CLIENTE" | "NEGOCIO" | "LOGISTICA" | "ADMIN";
   pagoId: string;
 }
 
@@ -92,6 +93,14 @@ export default function PagoDetalleClient({ pago: pagoInicial, error: errorInici
       </button>
 
       <ReciboPago pago={pago} className="mb-6" />
+      {rolActual === "CLIENTE" && (
+        <DatosPagoCliente
+          negocioId={pago.pedido.negocio.id}
+          negocioNombre={pago.pedido.negocio.nombre}
+          monto={pago.monto}
+          moneda={pago.moneda}
+        />
+      )}
 
       {/* Código de entrega para EFECTIVO_CONTRA_ENTREGA (CLIENTE) */}
       {rolActual === "CLIENTE" && pago.metodo === "EFECTIVO_CONTRA_ENTREGA" && pago.codigoEntregaHash && (

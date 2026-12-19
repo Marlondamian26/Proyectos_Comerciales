@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Pagos multi-rol independientes**: se agregó `DatosPagoNegocio` para QR, cuentas bancarias y tarjetas
+  asociadas de forma separada a cada negocio o proveedor logístico. Negocios y logística pueden
+  administrar únicamente sus propios datos; el administrador puede gestionarlos por entidad.
+  El detalle de pago del cliente consulta los datos activos del negocio del pedido.
+
 - **Negocio multi-área**: `Negocio` y `SolicitudAltaNegocio` admiten múltiples áreas mediante
   `NegocioArea` y `SolicitudAltaNegocioArea`, con migración automática de los datos históricos.
 - Formularios de registro y perfil con selección múltiple de áreas y filtrado compatible de subáreas.

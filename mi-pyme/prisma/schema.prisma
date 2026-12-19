@@ -8,55 +8,55 @@ datasource db {
 }
 
 model User {
-  id                                                            String                    @id @default(cuid())
-  name                                                          String?
-  username                                                      String?                   @unique
-  email                                                         String                    @unique
-  emailVerified                                                 DateTime?
-  image                                                         String?
-  password                                                      String?
-  nombre                                                        String?
-  rol                                                           Rol                       @default(CLIENTE)
-  monedaPreferida                                               Moneda                    @default(CUP)
-  provincia                                                     String?
-  municipio                                                     String?
-  isGenericAdmin                                                Boolean                   @default(false)
-  mustChangePassword                                            Boolean                   @default(false)
-  isActive                                                      Boolean                   @default(true)
-  deletedAt                                                     DateTime?
-  deletedBy                                                     String?
-  deletedReason                                                 String?
-  lastLoginAt                                                   DateTime?
-  failedLoginAttempts                                           Int                       @default(0)
-  lockedUntil                                                   DateTime?
-  sessionVersion                                                Int                       @default(0)
-  createdAt                                                     DateTime                  @default(now())
-  updatedAt                                                     DateTime                  @updatedAt
+  id                                  String                     @id @default(cuid())
+  name                                String?
+  username                            String?                    @unique
+  email                               String                     @unique
+  emailVerified                       DateTime?
+  image                               String?
+  password                            String?
+  nombre                              String?
+  rol                                 Rol                        @default(CLIENTE)
+  monedaPreferida                     Moneda                     @default(CUP)
+  provincia                           String?
+  municipio                           String?
+  isGenericAdmin                      Boolean                    @default(false)
+  mustChangePassword                  Boolean                    @default(false)
+  isActive                            Boolean                    @default(true)
+  deletedAt                           DateTime?
+  deletedBy                           String?
+  deletedReason                       String?
+  lastLoginAt                         DateTime?
+  failedLoginAttempts                 Int                        @default(0)
+  lockedUntil                         DateTime?
+  sessionVersion                      Int                        @default(0)
+  createdAt                           DateTime                   @default(now())
+  updatedAt                           DateTime                   @updatedAt
   fotoPerfilUrl                       String?
   fotoPerfilPublicId                  String?
   aceptoTerminosEn                    DateTime?
   aceptoTerminosVersion               String?
-  accounts                                                      Account[]
-  auditLogs                                                     AuditLog[]
-  carritos                                                      Carrito[]
-  combosCreados                                                 Combo[]                   @relation("ComboCreadoPor")
-  comboUsos                                                     ComboUso[]
-  cuponesCreados                                                Cupon[]                   @relation("CuponCreadoPor")
-  cuponUsos                                                     CuponUso[]
-  facturas                                                      Factura[]
-  Negocio_Negocio_aprobadoPorIdToUser                           Negocio[]                 @relation("Negocio_aprobadoPorIdToUser")
-  negocios                                                      Negocio[]
-  NegocioUsuario                                                NegocioUsuario[]
-  notificaciones                                                Notificacion[]
-  preferenciasMoneda                                            PreferenciaMonedaUsuario[]
-  Pago                                                          Pago[]
-  pedidos                                                       Pedido[]
-  preferenciasNotificacion                                      PreferenciaNotificacion[]
-  promocionesCreadas                                            Promocion[]               @relation("PromocionCreadaPor")
-  promocionUsos                                                 PromocionUso[]
-  proveedoresLogisticos                                         ProveedorLogistico[]
-  reservas                                                      Reserva[]
-  sessions                                                      Session[]
+  accounts                            Account[]
+  auditLogs                           AuditLog[]
+  carritos                            Carrito[]
+  combosCreados                       Combo[]                    @relation("ComboCreadoPor")
+  comboUsos                           ComboUso[]
+  cuponesCreados                      Cupon[]                    @relation("CuponCreadoPor")
+  cuponUsos                           CuponUso[]
+  facturas                            Factura[]
+  Negocio_Negocio_aprobadoPorIdToUser Negocio[]                  @relation("Negocio_aprobadoPorIdToUser")
+  negocios                            Negocio[]
+  NegocioUsuario                      NegocioUsuario[]
+  notificaciones                      Notificacion[]
+  preferenciasMoneda                  PreferenciaMonedaUsuario[]
+  Pago                                Pago[]
+  pedidos                             Pedido[]
+  preferenciasNotificacion            PreferenciaNotificacion[]
+  promocionesCreadas                  Promocion[]                @relation("PromocionCreadaPor")
+  promocionUsos                       PromocionUso[]
+  proveedoresLogisticos               ProveedorLogistico[]
+  reservas                            Reserva[]
+  sessions                            Session[]
   solicitudes                         SolicitudAltaNegocio[]     @relation("SolicitudAltaNegocio_userIdToUser")
   solicitudesRevisadas                SolicitudAltaNegocio[]     @relation("SolicitudAltaNegocio_revisadoPorIdToUser")
 
@@ -107,8 +107,8 @@ model Session {
 /// El token plano solo existe en memoria (email/link), nunca se persiste.
 model VerificationToken {
   id         String   @id @default(cuid())
-  identifier String   // email del usuario
-  token      String   @unique  // hash SHA-256
+  identifier String // email del usuario
+  token      String   @unique // hash SHA-256
   expires    DateTime
   createdAt  DateTime @default(now())
 
@@ -117,12 +117,12 @@ model VerificationToken {
 }
 
 model Negocio {
-  id                        String            @id @default(cuid())
+  id                        String             @id @default(cuid())
   nombre                    String
   descripcion               String?
-  slug                      String            @unique
-  activo                    Boolean           @default(true)
-  estado                    String            @default("PENDIENTE_APROBACION")
+  slug                      String             @unique
+  activo                    Boolean            @default(true)
+  estado                    String             @default("PENDIENTE_APROBACION")
   motivoRechazo             String?
   aprobadoPorId             String?
   aprobadoEn                DateTime?
@@ -134,32 +134,32 @@ model Negocio {
   telefono                  String?
   emailContacto             String?
   direccion                 String?
-  monedaBase                Moneda            @default(CUP)
-  monedaVisualizacion       Moneda            @default(CUP)
-  conversionAutomatica      Boolean           @default(true)
-  permiteReservas           Boolean           @default(true)
-  permiteEnvio              Boolean           @default(false)
-  createdAt                 DateTime          @default(now())
-  updatedAt                 DateTime          @updatedAt
-  regimenFiscal             RegimenFiscal     @default(GENERAL)
-  tasaIVA                   Decimal           @default(10.00)
-  modoPrecio                ModoPrecio        @default(IVA_INCLUIDO)
+  monedaBase                Moneda             @default(CUP)
+  monedaVisualizacion       Moneda             @default(CUP)
+  conversionAutomatica      Boolean            @default(true)
+  permiteReservas           Boolean            @default(true)
+  permiteEnvio              Boolean            @default(false)
+  createdAt                 DateTime           @default(now())
+  updatedAt                 DateTime           @updatedAt
+  regimenFiscal             RegimenFiscal      @default(GENERAL)
+  tasaIVA                   Decimal            @default(10.00)
+  modoPrecio                ModoPrecio         @default(IVA_INCLUIDO)
   nit                       String?
   direccionFiscal           String?
   telefonoFiscal            String?
   emailFiscal               String?
   imagenUrl                 String?
-  numeroFacturaConsecutivo  Int               @default(0)
-  prefijoFactura            String            @default("PR")
-  permiteAcumularDescuentos Boolean           @default(false)
+  numeroFacturaConsecutivo  Int                @default(0)
+  prefijoFactura            String             @default("PR")
+  permiteAcumularDescuentos Boolean            @default(false)
   combos                    Combo[]
   cupones                   Cupon[]
   facturas                  Factura[]
   horarios                  HorarioNegocio[]
   areas                     NegocioArea[]
-  aprobadoPor               User?             @relation("Negocio_aprobadoPorIdToUser", fields: [aprobadoPorId], references: [id])
-  area                      Area?             @relation(fields: [areaId], references: [id])
-  user                      User?             @relation(fields: [userId], references: [id])
+  aprobadoPor               User?              @relation("Negocio_aprobadoPorIdToUser", fields: [aprobadoPorId], references: [id])
+  area                      Area?              @relation(fields: [areaId], references: [id])
+  user                      User?              @relation(fields: [userId], references: [id])
   subareas                  NegocioSubarea[]
   negocioUsuarios           NegocioUsuario[]
   opcionesLogisticas        OpcionLogistica[]
@@ -170,41 +170,42 @@ model Negocio {
   reportesVentas            ReporteVenta[]
   reservas                  Reserva[]
   servicios                 Servicio[]
+  datosPago                 DatosPagoNegocio[]
 
   @@index([regimenFiscal])
   @@index([estado])
 }
 
 model Provincia {
-  id         String     @id @default(cuid())
-  nombre     String     @unique
-  slug       String     @unique
-  activo     Boolean    @default(true)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id         String      @id @default(cuid())
+  nombre     String      @unique
+  slug       String      @unique
+  activo     Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
   municipios Municipio[]
 }
 
 model Municipio {
-  id          String    @id @default(cuid())
+  id          String     @id @default(cuid())
   nombre      String
-  slug        String    @unique
+  slug        String     @unique
   provinciaId String?
-  activo      Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  activo      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   provincia   Provincia? @relation(fields: [provinciaId], references: [id])
 
   @@index([provinciaId])
 }
 
 model Area {
-  id                   String                 @id @default(cuid())
+  id                   String                     @id @default(cuid())
   nombre               String
-  slug                 String                 @unique
-  activo               Boolean                @default(true)
-  createdAt            DateTime               @default(now())
-  updatedAt            DateTime               @updatedAt
+  slug                 String                     @unique
+  activo               Boolean                    @default(true)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
   areasNegocio         NegocioArea[]
   solicitudesNegocio   SolicitudAltaNegocioArea[]
   negocios             Negocio[]
@@ -278,7 +279,7 @@ model Producto {
 }
 
 model Servicio {
-  id                  String          @id @default(cuid())
+  id                  String           @id @default(cuid())
   negocioId           String
   subareaId           String
   nombre              String
@@ -287,27 +288,27 @@ model Servicio {
   horariosDisponibles Json
   capacidad           Int
   imagenUrl           String
-  precio              Float           @default(0)
-  activo              Boolean         @default(true)
-  permiteReservas     Boolean         @default(true)
-  tratamientoIVA      TratamientoIVA  @default(GRAVADO)
+  precio              Float            @default(0)
+  activo              Boolean          @default(true)
+  permiteReservas     Boolean          @default(true)
+  tratamientoIVA      TratamientoIVA   @default(GRAVADO)
   tasaIVAOverride     Decimal?
-  tipo                TipoServicio    @default(SERVICIO_GENERAL)
+  tipo                TipoServicio     @default(SERVICIO_GENERAL)
   tipoTransporte      TipoTransporte?
   pesoMaximo          Decimal?
   dimensionesMaximas  String?
   origenBase          String?
   destinoBase         String?
-  alcanceNacional     Boolean         @default(false)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  alcanceNacional     Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
   carritoItems        CarritoItem[]
   comboItems          ComboItem[]
   facturaItems        FacturaItem[]
   pedidoItems         PedidoItem[]
   reservas            Reserva[]
-  negocio             Negocio         @relation(fields: [negocioId], references: [id])
-  subarea             Subarea         @relation(fields: [subareaId], references: [id])
+  negocio             Negocio          @relation(fields: [negocioId], references: [id])
+  subarea             Subarea          @relation(fields: [subareaId], references: [id])
   precios             PrecioProducto[]
 
   @@index([tratamientoIVA])
@@ -413,17 +414,18 @@ model Reserva {
 }
 
 model ProveedorLogistico {
-  id              String            @id @default(cuid())
+  id              String             @id @default(cuid())
   usuarioId       String
   nombre          String
   zonaCobertura   String
-  alcanceNacional Boolean           @default(false)
+  alcanceNacional Boolean            @default(false)
   contacto        String
-  activo          Boolean           @default(true)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  activo          Boolean            @default(true)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
   opciones        OpcionLogistica[]
-  usuario         User              @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  datosPago       DatosPagoNegocio[]
+  usuario         User               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 }
 
 model OpcionLogistica {
@@ -807,31 +809,31 @@ model Pago {
 }
 
 model SolicitudAltaNegocio {
-  id            String    @id @default(cuid())
-  userId        String
-  user            User            @relation("SolicitudAltaNegocio_userIdToUser", fields: [userId], references: [id], onDelete: Cascade)
-  tipo            TipoSolicitud   @default(NEGOCIO)
-  nombreNegocio String
-  descripcion   String?
-  telefono      String?
-  emailContacto String?
-  direccion     String?
+  id              String                     @id @default(cuid())
+  userId          String
+  user            User                       @relation("SolicitudAltaNegocio_userIdToUser", fields: [userId], references: [id], onDelete: Cascade)
+  tipo            TipoSolicitud              @default(NEGOCIO)
+  nombreNegocio   String
+  descripcion     String?
+  telefono        String?
+  emailContacto   String?
+  direccion       String?
   provincia       String?
   municipio       String?
   /// @deprecated Mantener temporalmente para migracion; usar areas.
   areaId          String?
-  area            Area?           @relation(fields: [areaId], references: [id])
+  area            Area?                      @relation(fields: [areaId], references: [id])
   areas           SolicitudAltaNegocioArea[]
   subareaIds      String?
-  alcanceNacional Boolean         @default(false)
+  alcanceNacional Boolean                    @default(false)
   tiposEnvio      String?
-  estado          EstadoSolicitud @default(PENDIENTE_APROBACION)
-  motivoRechazo String?
-  revisadoPorId String?
-  revisadoPor     User?           @relation("SolicitudAltaNegocio_revisadoPorIdToUser", fields: [revisadoPorId], references: [id])
-  revisadoEn    DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  estado          EstadoSolicitud            @default(PENDIENTE_APROBACION)
+  motivoRechazo   String?
+  revisadoPorId   String?
+  revisadoPor     User?                      @relation("SolicitudAltaNegocio_revisadoPorIdToUser", fields: [revisadoPorId], references: [id])
+  revisadoEn      DateTime?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
 
   @@index([userId])
   @@index([tipo])
@@ -919,6 +921,35 @@ enum EstadoPago {
   FALLIDO
   REEMBOLSADO
   CANCELADO
+}
+
+model DatosPagoNegocio {
+  id                   String       @id @default(cuid())
+  negocioId            String?
+  proveedorLogisticoId String?
+  tipo                 TipoDatoPago
+  qrUrl                String?
+  qrDescripcion        String?
+  banco                String?
+  numeroCuenta         String?
+  titular              String?
+  moneda               Moneda
+  activo               Boolean      @default(true)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  negocio   Negocio?            @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  proveedor ProveedorLogistico? @relation(fields: [proveedorLogisticoId], references: [id], onDelete: Cascade)
+
+  @@index([negocioId])
+  @@index([proveedorLogisticoId])
+  @@map("datos_pago_negocio")
+}
+
+enum TipoDatoPago {
+  QR
+  CUENTA_BANCARIA
+  TARJETA
 }
 
 enum TipoEntrega {
@@ -1041,28 +1072,28 @@ enum EstadoSolicitud {
 }
 
 model HeroImage {
-  id          String   @id @default(cuid())
-  url         String
-  publicId    String?
-  alt         String   @default("Imagen del hero")
-  orden       Int      @default(0)
-  activa      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  url       String
+  publicId  String?
+  alt       String   @default("Imagen del hero")
+  orden     Int      @default(0)
+  activa    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([activa, orden])
 }
 
 model HomeSectionBackground {
-  id          String   @id @default(cuid())
-  sectionKey  String   @unique
-  tipo        String   @default("imagen")
-  imagenes    Json     @default("[]")
-  overlay     Float    @default(0.7)
-  blur        Int      @default(8)
-  activa      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  sectionKey String   @unique
+  tipo       String   @default("imagen")
+  imagenes   Json     @default("[]")
+  overlay    Float    @default(0.7)
+  blur       Int      @default(8)
+  activa     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([sectionKey])
 }

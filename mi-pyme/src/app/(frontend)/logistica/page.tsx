@@ -16,6 +16,7 @@ import {
   CheckCircle,
   MoreVertical,
 } from "lucide-react";
+import { DatosPagoManager } from "@/components/pagos/DatosPagoManager";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export default async function Page() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+        <DatosPagoManager endpoint="/api/logistica/datos-pago" titulo="Metodos de pago de mi proveedor logistico" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card className="hover:shadow-lg transition-all duration-300">
             <div className="flex items-center justify-between mb-3">

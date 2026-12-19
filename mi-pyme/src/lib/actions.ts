@@ -3712,7 +3712,7 @@ export async function listarSubareasAction(areaId?: string) {
 // ---------------------------------------------------------------------------
 
 export async function getPagoDePedidoAction(pedidoId: string) {
-  const session = await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.ADMIN]);
+  const session = await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
   try {
     const pago = await pagoService.getPagoDePedido(
       pedidoId,
@@ -3729,7 +3729,7 @@ export async function getPagoDePedidoAction(pedidoId: string) {
 }
 
 export async function getPagoAction(pagoId: string) {
-  const session = await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.ADMIN]);
+  const session = await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
   try {
     const pago = await pagoService.getPago(pagoId, session.id, session.rol);
     return pago;
@@ -3834,7 +3834,7 @@ export async function getResumenPagosPorEntidadAction(
 }
 
 export async function confirmarPagoAction(pagoId: string, datos?: { notasNegocio?: string | null }) {
-  const session = await requireRole([Rol.NEGOCIO, Rol.ADMIN]);
+  const session = await requireRole([Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
   try {
     const result = await pagoService.confirmarPago(
       pagoId,
@@ -3873,7 +3873,7 @@ export async function confirmarPagoAction(pagoId: string, datos?: { notasNegocio
 }
 
 export async function rechazarPagoAction(pagoId: string, motivo: string) {
-  const session = await requireRole([Rol.NEGOCIO, Rol.ADMIN]);
+  const session = await requireRole([Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
   try {
     const result = await pagoService.rechazarPago(
       pagoId,
@@ -3950,7 +3950,7 @@ export async function reembolsarPagoAction(
 }
 
 export async function cancelarPagoAction(pagoId: string) {
-  const session = await requireRole([Rol.CLIENTE, Rol.ADMIN]);
+  const session = await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
   try {
     const pago = await prisma.pago.findUnique({
       where: { id: pagoId },

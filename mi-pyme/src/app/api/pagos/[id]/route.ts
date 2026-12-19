@@ -29,7 +29,7 @@ function handleError(err: unknown) {
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.ADMIN]);
+    await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
     const { id } = await params;
 
     const result = await getPagoAction(id);
@@ -49,7 +49,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.ADMIN]);
+    await requireRole([Rol.CLIENTE, Rol.NEGOCIO, Rol.LOGISTICA, Rol.ADMIN]);
     const { id } = await params;
     const body = await request.json();
     const accion = body.accion;

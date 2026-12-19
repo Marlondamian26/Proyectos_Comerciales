@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { CreditCard, RefreshCw, XCircle, Loader2 } from "lucide-react";
 import type { PagoConRelacionesDTO, ResumenPagosDTO } from "@/shared/pagos.types";
+import { DatosPagoManager } from "@/components/pagos/DatosPagoManager";
 
 const METODO_LABELS: Record<string, string> = {
   EFECTIVO_CONTRA_ENTREGA: "Efectivo contra entrega",
@@ -167,6 +168,10 @@ export default function AdminPagosPage() {
   const [accionLoading, setAccionLoading] = useState<string | null>(null);
   const [resumen, setResumen] = useState<ResumenPagosDTO | null>(null);
   const { addToast } = useToast();
+  const [negocios, setNegocios] = useState<Array<{ id: string; nombre: string }>>([]);
+  const [proveedores, setProveedores] = useState<Array<{ id: string; nombre: string }>>([]);
+  const [negocioId, setNegocioId] = useState("");
+  const [proveedorId, setProveedorId] = useState("");
 
   async function loadPagos() {
     try {
@@ -199,6 +204,20 @@ export default function AdminPagosPage() {
         if (!controller.signal.aborted) setLoading(false);
       }
     })();
+    void fetch("/api/negocios", { signal: controller.signal })
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((result) => {
+        const items = Array.isArray(result) ? result : result.data ?? [];
+        setNegocios(items);
+        if (items[0]?.id) setNegocioId(items[0].id);
+      });
+    void fetch("/api/logistica/proveedores", { signal: controller.signal })
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((result) => {
+        const items = Array.isArray(result) ? result : result.data ?? [];
+        setProveedores(items);
+        if (items[0]?.id) setProveedorId(items[0].id);
+      });
     return () => controller.abort();
   }, []);
 
@@ -229,6 +248,45 @@ export default function AdminPagosPage() {
       <main className="max-w-6xl mx-auto py-12 px-6">
         <PageBackButton />
         <h1 className="text-3xl font-bold mb-6">Pagos (Admin)</h1>
+
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <Card className="p-4">
+            <label className="text-sm font-medium" htmlFor="negocio-pago-admin">Negocio</label>
+            <select
+              id="negocio-pago-admin"
+              className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2"
+              value={negocioId}
+              onChange={(event) => setNegocioId(event.target.value)}
+            >
+              {negocios.map((negocio) => (
+                <option key={negocio.id} value={negocio.id}>{negocio.nombre}</option>
+              ))}
+            </select>
+          </Card>
+          <Card className="p-4">
+            <label className="text-sm font-medium" htmlFor="proveedor-pago-admin">Proveedor logistico</label>
+            <select
+              id="proveedor-pago-admin"
+              className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2"
+              value={proveedorId}
+              onChange={(event) => setProveedorId(event.target.value)}
+            >
+              {proveedores.map((proveedor) => (
+                <option key={proveedor.id} value={proveedor.id}>{proveedor.nombre}</option>
+              ))}
+            </select>
+          </Card>
+        </div>
+        {negocioId && (
+          <div className="mb-6">
+            <DatosPagoManager endpoint={`/api/negocios/${negocioId}/datos-pago`} titulo="Datos de pago del negocio seleccionado" />
+          </div>
+        )}
+        {proveedorId && (
+          <div className="mb-6">
+            <DatosPagoManager endpoint={`/api/proveedores-logisticos/${proveedorId}/datos-pago`} titulo="Datos de pago del proveedor seleccionado" />
+          </div>
+        )}
         <LoadingTable />
       </main>
     );

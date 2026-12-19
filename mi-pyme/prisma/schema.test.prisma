@@ -169,6 +169,7 @@ model Negocio {
    promociones              Promocion[]
    cupones                  Cupon[]
    combos                   Combo[]
+   datosPago                DatosPagoNegocio[]
 
   @@index([regimenFiscal])
   @@index([estado])
@@ -422,6 +423,7 @@ model ProveedorLogistico {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   opciones        OpcionLogistica[]
+  datosPago       DatosPagoNegocio[]
   usuario         User              @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 }
 
@@ -911,6 +913,35 @@ enum EstadoPago {
   FALLIDO
   REEMBOLSADO
   CANCELADO
+}
+
+model DatosPagoNegocio {
+  id                    String        @id @default(cuid())
+  negocioId             String?
+  proveedorLogisticoId  String?
+  tipo                  TipoDatoPago
+  qrUrl                 String?
+  qrDescripcion         String?
+  banco                 String?
+  numeroCuenta          String?
+  titular               String?
+  moneda                Moneda
+  activo                Boolean       @default(true)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  negocio    Negocio?            @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  proveedor  ProveedorLogistico? @relation(fields: [proveedorLogisticoId], references: [id], onDelete: Cascade)
+
+  @@index([negocioId])
+  @@index([proveedorLogisticoId])
+  @@map("datos_pago_negocio")
+}
+
+enum TipoDatoPago {
+  QR
+  CUENTA_BANCARIA
+  TARJETA
 }
 
 enum TipoEntrega {
