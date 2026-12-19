@@ -1,8 +1,9 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/Sidebar";
 import { NegocioSidebar } from "@/components/negocio/NegocioSidebar";
+import { NegocioMobileDrawer } from "@/components/negocio/NegocioMobileDrawer";
 import { Rol } from "@/lib/auth/roles";
 
 const routeState = vi.hoisted(() => ({ pathname: "/admin", search: "" }));
@@ -32,6 +33,10 @@ describe("role sidebar navigation", () => {
   beforeEach(() => {
     routeState.pathname = "/admin";
     routeState.search = "";
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1024,
+    });
   });
 
   it.each([
@@ -112,11 +117,11 @@ describe("role sidebar navigation", () => {
     fireEvent.click(
       regularSidebar.getByRole("button", { name: "Abrir menú del panel" })
     );
-    expect(
-      regularSidebar.getByRole("complementary", {
-        name: "Menú móvil del panel",
-      }).className
-    ).toContain("bg-sidebar/55");
+    const regularMobileDrawer = regularSidebar.getByRole("dialog", {
+      name: "Menú móvil del panel",
+    });
+    expect(regularMobileDrawer.className).toContain("bg-sidebar");
+    expect(regularSidebar.getByRole("button", { name: "Cerrar menú" })).toHaveFocus();
     regularSidebar.unmount();
 
     const negocioSidebar = render(<NegocioSidebar mobileOpen />);
@@ -125,20 +130,95 @@ describe("role sidebar navigation", () => {
         name: "Navegación del panel de negocio",
       }).className
     ).toContain("bg-sidebar/35");
-    expect(
-      negocioSidebar.container.querySelector("#negocio-sidebar-mobile")?.className
-    ).toContain("bg-sidebar/55");
+    expect(negocioSidebar.getByRole("dialog", { name: "Menú de negocio" }).className)
+      .toContain("bg-sidebar");
   });
 
   it("uses the active sidebar tokens in the negocio sidebar", () => {
     routeState.pathname = "/negocio/pedidos";
     const view = render(<NegocioSidebar mobileOpen />);
-    const activeLink = view.getAllByRole("link", { name: "Pedidos" })[0];
+    const mobileDrawer = view.getByRole("dialog", { name: "Menú de negocio" });
+    const activeLink = within(mobileDrawer).getByRole("link", { name: "Pedidos" });
+    const desktopActiveLink = within(
+      view.getByRole("complementary", { name: "Navegación del panel de negocio" })
+    ).getByRole("link", { name: "Pedidos" });
 
     expect(activeLink).toHaveAttribute("aria-current", "page");
+    expect(activeLink.className).toBe(desktopActiveLink.className);
     expect(activeLink.className).toContain("bg-sidebar-item-active");
     expect(activeLink.className).toContain("text-sidebar-item-active-text");
     expect(activeLink.className).toContain("font-semibold");
+    expect(activeLink.querySelector('[aria-hidden="true"]')).toHaveClass(
+      "bg-sidebar-item-active-indicator"
+    );
     expect(activeLink.className).toContain("hover:bg-sidebar-item-active");
+    expect(activeLink.className).toContain("active:bg-sidebar-item-active");
+  });
+
+  it("traps focus in the mobile drawer and restores focus after Escape", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 375,
+    });
+    const view = render(<Sidebar userRol={Rol.ADMIN} />);
+    const trigger = view.getByRole("button", { name: "Abrir menú del panel" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const drawer = view.getByRole("dialog", { name: "Menú móvil del panel" });
+    const closeButton = view.getByRole("button", { name: "Cerrar menú" });
+    const links = view.getAllByRole("link", { name: /.+/ }).filter((link) =>
+      drawer.contains(link)
+    );
+    expect(closeButton).toHaveFocus();
+
+    links.at(-1)?.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(closeButton).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(view.queryByRole("dialog", { name: "Menú móvil del panel" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes the negocio drawer on Escape and returns focus to its trigger", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 375,
+    });
+    const view = render(<NegocioMobileDrawer />);
+    const trigger = view.getByRole("button", { name: "Abrir menú de negocio" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(view.getByRole("dialog", { name: "Menú de negocio" })).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(view.queryByRole("dialog", { name: "Menú de negocio" })).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("closes the mobile drawer when the viewport switches to desktop", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 375,
+    });
+    const view = render(<Sidebar userRol={Rol.ADMIN} />);
+    const trigger = view.getByRole("button", { name: "Abrir menú del panel" });
+    fireEvent.click(trigger);
+    expect(view.getByRole("dialog", { name: "Menú móvil del panel" })).toBeInTheDocument();
+
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+    fireEvent(window, new Event("resize"));
+
+    expect(view.queryByRole("dialog", { name: "Menú móvil del panel" })).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });

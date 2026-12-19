@@ -3,10 +3,11 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Rol } from "@/lib/auth/roles";
 import { getDashboardPath } from "@/lib/auth/dashboard-paths";
 import { useCloseOnRouteChange } from "@/hooks/useCloseOnRouteChange";
+import { useDrawerFocusManagement } from "@/hooks/useDrawerFocusManagement";
 import {
   HomeIcon,
   ShoppingCartIcon,
@@ -148,10 +149,12 @@ export function Sidebar({
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
 
   // Callback estable para el hook
   const handleClose = useCallback(() => setMobileOpen(false), []);
   useCloseOnRouteChange(handleClose);
+  useDrawerFocusManagement(mobileOpen, mobileDrawerRef, handleClose);
 
   // Aplicar estado de localStorage SOLO después de montar (evita hydration mismatch)
   useEffect(() => {
@@ -295,13 +298,13 @@ export function Sidebar({
       {mobileOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside id="dashboard-sidebar-mobile" className="
+          <aside id="dashboard-sidebar-mobile" ref={mobileDrawerRef} role="dialog" aria-modal="true" tabIndex={-1} className="
             fixed inset-y-0 left-0 z-50 w-72
-            bg-sidebar/35 dark:bg-sidebar/55 backdrop-blur-lg border-r border-sidebar-border/50 shadow-xl overflow-y-auto
+            bg-sidebar border-r border-sidebar-border/50 shadow-xl overflow-y-auto
             lg:hidden transform transition-transform duration-300 ease-in-out
             translate-x-0
             pb-[env(safe-area-inset-bottom)]
@@ -352,10 +355,10 @@ function NavItem({
         href={item.href}
         className={cn(
           "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
           isActive
             ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
-            : "text-muted-foreground hover:bg-sidebar-item-hover hover:text-foreground dark:hover:bg-white/10 dark:hover:text-white",
+            : "text-muted-foreground hover:bg-sidebar-item-hover hover:text-foreground active:bg-sidebar-item-hover active:text-foreground dark:hover:bg-sidebar-item-hover dark:hover:text-white dark:active:bg-sidebar-item-hover dark:active:text-white",
           collapsed ? "justify-center px-2" : ""
         )}
         aria-current={isActive ? "page" : undefined}

@@ -3,8 +3,9 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useCloseOnRouteChange } from "@/hooks/useCloseOnRouteChange";
+import { useDrawerFocusManagement } from "@/hooks/useDrawerFocusManagement";
 import {
   LayoutDashboard,
   Building2,
@@ -78,6 +79,7 @@ export function NegocioSidebar({
     }
   });
   const mobileOpen = propMobileOpen ?? internalMobileOpen;
+  const mobileDrawerRef = useRef<HTMLElement>(null);
   const setMobileOpen = useCallback(
     (open: boolean) => {
       setInternalMobileOpen(open);
@@ -88,6 +90,7 @@ export function NegocioSidebar({
 
   const handleClose = useCallback(() => setMobileOpen(false), [setMobileOpen]);
   useCloseOnRouteChange(handleClose);
+  useDrawerFocusManagement(mobileOpen, mobileDrawerRef, handleClose);
 
   useEffect(() => {
     try {
@@ -96,6 +99,21 @@ export function NegocioSidebar({
       // localStorage no disponible (modo incógnito, etc.)
     }
   }, [collapsed]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+      document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    } else {
+      document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+    };
+  }, [mobileOpen]);
 
   const toggle = () => setCollapsed((prev) => !prev);
 
@@ -131,45 +149,14 @@ export function NegocioSidebar({
 
         <nav className="flex-1 overflow-y-auto py-4 space-y-1" aria-label="Menú de negocio">
           {negocioSidebarItems.map((item) => {
-            const itemPath = item.href.split("#")[0];
-            const isActive =
-              pathname === itemPath ||
-              (itemPath !== "/negocio" && pathname.startsWith(`${itemPath}/`));
             return (
-              <Link
+              <NegocioNavItem
                 key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
-                  "hover:bg-sidebar-item-hover hover:text-foreground",
-                  "dark:hover:bg-sidebar-item-hover dark:hover:text-white",
-                  collapsed ? "justify-center px-2" : "",
-                  isActive
-                    ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
-                    : "font-medium text-muted-foreground"
-                )}
-                aria-current={isActive ? "page" : undefined}
+                item={item}
+                collapsed={collapsed}
+                isActive={isItemActive(pathname, item)}
                 onClick={handleItemClick}
-              >
-                {isActive && (
-                  <span
-                    className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r bg-sidebar-item-active-indicator"
-                    aria-hidden="true"
-                  />
-                )}
-                <span
-                  className={cn(
-                    "flex-shrink-0",
-                    isActive
-                      ? "text-sidebar-item-active-indicator"
-                      : "text-sidebar-icon"
-                  )}
-                  aria-hidden="true"
-                >
-                  {item.icon}
-                </span>
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </Link>
+              />
             );
           })}
         </nav>
@@ -179,13 +166,13 @@ export function NegocioSidebar({
       {mobileOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside id="negocio-sidebar-mobile" className="
+          <aside id="negocio-sidebar-mobile" ref={mobileDrawerRef} role="dialog" aria-modal="true" aria-label="Menú de negocio" tabIndex={-1} className="
             fixed inset-y-0 left-0 z-50 w-72
-            bg-sidebar/35 dark:bg-sidebar/55 backdrop-blur-lg border-r border-sidebar-border/50 shadow-xl overflow-y-auto
+            bg-sidebar border-r border-sidebar-border/50 shadow-xl overflow-y-auto
             lg:hidden transform transition-transform duration-300 ease-in-out
             translate-x-0
           ">
@@ -201,30 +188,13 @@ export function NegocioSidebar({
             </div>
             <nav className="flex-1 overflow-y-auto py-4 space-y-1" aria-label="Menú de negocio">
               {negocioSidebarItems.map((item) => {
-                const itemPath = item.href.split("#")[0];
-                const isActive =
-                  pathname === itemPath ||
-                  (itemPath !== "/negocio" && pathname.startsWith(`${itemPath}/`));
                 return (
-                  <Link
+                  <NegocioNavItem
                     key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition-colors duration-150",
-                      "hover:bg-sidebar-item-hover hover:text-foreground",
-                      "dark:hover:bg-sidebar-item-hover dark:hover:text-white",
-                      isActive
-                        ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text"
-                        : "font-medium text-muted-foreground"
-                    )}
-                    aria-current={isActive ? "page" : undefined}
+                    item={item}
+                    isActive={isItemActive(pathname, item)}
                     onClick={handleItemClick}
-                  >
-                    <span className="flex-shrink-0" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    {item.label}
-                  </Link>
+                  />
                 );
               })}
             </nav>
@@ -236,3 +206,56 @@ export function NegocioSidebar({
 }
 
 NegocioSidebar.displayName = "NegocioSidebar";
+
+function isItemActive(pathname: string, item: NegocioSidebarItem) {
+  const itemPath = item.href.split("#")[0];
+  return (
+    pathname === itemPath ||
+    (itemPath !== "/negocio" && pathname.startsWith(`${itemPath}/`))
+  );
+}
+
+function NegocioNavItem({
+  item,
+  collapsed = false,
+  isActive,
+  onClick,
+}: {
+  item: NegocioSidebarItem;
+  collapsed?: boolean;
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        "relative flex items-center gap-3 rounded-lg text-sm transition-colors duration-150",
+        collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2.5",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+        isActive
+          ? "bg-sidebar-item-active text-sidebar-item-active-text font-semibold hover:bg-sidebar-item-active hover:text-sidebar-item-active-text active:bg-sidebar-item-active active:text-sidebar-item-active-text dark:hover:bg-sidebar-item-active dark:hover:text-sidebar-item-active-text dark:active:bg-sidebar-item-active dark:active:text-sidebar-item-active-text"
+          : "font-medium text-muted-foreground hover:bg-sidebar-item-hover hover:text-foreground active:bg-sidebar-item-hover active:text-foreground dark:hover:bg-sidebar-item-hover dark:hover:text-white dark:active:bg-sidebar-item-hover dark:active:text-white"
+      )}
+      aria-current={isActive ? "page" : undefined}
+      onClick={onClick}
+    >
+      {isActive && (
+        <span
+          className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r bg-sidebar-item-active-indicator"
+          aria-hidden="true"
+        />
+      )}
+      <span
+        className={cn(
+          "flex-shrink-0",
+          isActive ? "text-sidebar-item-active-indicator" : "text-sidebar-icon"
+        )}
+        aria-hidden="true"
+      >
+        {item.icon}
+      </span>
+      {!collapsed && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}

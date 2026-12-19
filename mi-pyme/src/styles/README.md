@@ -75,6 +75,8 @@ Variables sobrescritas con valores derivados para modo oscuro:
 - Bordes sutiles (rgba white)
 - Sombras con glow en lugar de negras
 - Ítem activo: `--color-sidebar-item-active: #12372D`, `--color-sidebar-item-active-text: #FFFFFF` y `--color-sidebar-item-active-indicator: #63D0AB`
+- Los estados hover/activo del sidebar apuntan a variables CSS dinámicas para respetar tema oscuro y tema sistema; los pesos Tailwind usan tokens `--font-weight-*`.
+- Los drawers móviles usan el mismo estado/tokens activos que escritorio, overlay `bg-black/60`, gestión de foco con cierre por Escape y cierre automático al pasar a escritorio (`lg`, 1024 px).
 
 ### Fallback Sistema
 
